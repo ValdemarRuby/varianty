@@ -1,0 +1,9 @@
+<%= turbo_stream_from @game.stream_name %>
+<div class="center">
+  <h1>🎛 Ведучий</h1>
+  <p>Гра <strong><%= @game.code %></strong> ·
+     <a href="<%= screen_game_path(@game) %>" target="_blank">відкрити екран →</a></p>
+</div>
+<%= turbo_frame_tag "host_frame" do %>
+  <%= render "host/panel", game: @game, round: @round %>
+<% end %>

@@ -1,0 +1,16 @@
+<div class="options">
+  <% round.voting_options.each do |opt| %>
+    <div class="option <%= reveal ? opt.kind : '' %>">
+      <div class="num"><%= opt.position %></div>
+      <div class="txt"><%= opt.text %></div>
+      <% if reveal %>
+        <% if opt.truth? %>
+          <span class="tag">✓ Правильна</span>
+        <% elsif opt.host_decoy? %>
+          <span class="tag" style="background:var(--red);color:#fff">Брехня ведучого</span>
+        <% end %>
+        <span class="votes"><%= opt.vote_count %> 🗳</span>
+      <% end %>
+    </div>
+  <% end %>
+</div>

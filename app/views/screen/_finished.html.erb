@@ -1,0 +1,6 @@
+<h1>🎉 Гру завершено!</h1>
+<% winner = game.leaderboard.reject { |gp| gp.user_id == game.host_id }.first %>
+<% if winner %>
+  <p style="font-size:clamp(22px,3.4vw,40px)">Переможець: <strong><%= winner.name %></strong> (<%= winner.score %> б.)</p>
+<% end %>
+<%= render "screen/board", game: game %>

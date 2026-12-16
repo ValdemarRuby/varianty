@@ -1,0 +1,13 @@
+development:
+  adapter: async
+
+test:
+  adapter: test
+
+# For a single Heroku web dyno, the async adapter works (in-process pub/sub).
+# If you scale to more than one dyno, add the Heroku Redis addon and switch to:
+#   adapter: redis
+#   url: <%= ENV.fetch("REDIS_URL") { "redis://localhost:6379/1" } %>
+#   channel_prefix: varianty_production
+production:
+  adapter: async

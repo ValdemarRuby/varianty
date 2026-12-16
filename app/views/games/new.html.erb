@@ -1,0 +1,30 @@
+<div class="center">
+  <h1>🎄 Варіанти</h1>
+  <p class="muted">Гра-блеф для компанії. Один ведучий, до 12 гравців.</p>
+</div>
+
+<div class="card center">
+  <% if logged_in? %>
+    <p>Ви увійшли як <strong><%= current_user.name %></strong>.</p>
+    <%= button_to "Створити нову гру (я — ведучий)", games_path, method: :post, class: "btn btn-primary btn-block" %>
+    <%= button_to "Вийти", logout_path, method: :delete, class: "btn btn-ghost btn-block", form: { style: "margin-top:10px" } %>
+  <% else %>
+    <h2>Увійдіть, щоб створити гру</h2>
+    <%= render "sessions/form", url: login_path, submit: "Увійти / зареєструватися", with_selfie: false %>
+  <% end %>
+</div>
+
+<div class="card">
+  <h3>Як грати?</h3>
+  <ol class="muted">
+    <li>Ведучий створює гру й відкриває <strong>екран</strong> на проекторі.</li>
+    <li>Гравці сканують QR-код телефоном, вводять імʼя+пароль і роблять селфі.</li>
+    <li>Ведучий ставить питання — усі пишуть правдоподібну «брехню» (45 с).</li>
+    <li>На екрані зʼявляються всі варіанти + правильна відповідь. Гравці голосують.</li>
+    <li>Бали: +2 за вгадану правду, +1 за кожен голос на твою брехню, −1 за віру в брехню ведучого.</li>
+  </ol>
+</div>
+
+<p class="center muted" style="margin-top:20px;font-size:13px">
+  <%= link_to "🔐 Адмінка питань", admin_login_path %>
+</p>

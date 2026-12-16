@@ -1,0 +1,8 @@
+uk:
+  game:
+    phases:
+      lobby: "Лобі"
+      writing: "Пишемо варіанти"
+      voting: "Голосування"
+      results: "Результати"
+      finished: "Гру завершено"

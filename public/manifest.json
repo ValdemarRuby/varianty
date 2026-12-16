@@ -1,0 +1,9 @@
+{
+  "name": "Варіанти",
+  "short_name": "Варіанти",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b2c1d",
+  "theme_color": "#0b2c1d",
+  "icons": []
+}

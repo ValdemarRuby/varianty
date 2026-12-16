@@ -1,0 +1,6 @@
+<h1>🎄 Варіанти</h1>
+<p style="font-size:clamp(18px,2.6vw,30px)">Скануйте QR, щоб приєднатися</p>
+<div class="qr-wrap"><%= qr_svg(join_url(game.code)) %></div>
+<div class="code-badge">Код: <%= game.code %></div>
+<%= render "screen/answered_players", game: game, round: nil %>
+<p class="muted">Гравців: <%= game.game_players.where.not(user_id: game.host_id).count %> / <%= Game::MAX_PLAYERS %></p>

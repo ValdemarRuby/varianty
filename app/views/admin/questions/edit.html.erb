@@ -1,0 +1,5 @@
+<div class="center"><h1>✏️ Редагувати питання</h1></div>
+<div class="card">
+  <%= render "form", question: @question, url: admin_question_path(@question), method: :patch, submit: "Зберегти" %>
+  <p class="center" style="margin-top:10px"><%= link_to "← Назад до списку", admin_questions_path %></p>
+</div>

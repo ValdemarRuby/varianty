@@ -1,0 +1,8 @@
+<div class="center">
+  <h1>🎄 Варіанти</h1>
+  <p>Гра <strong class="code-badge" style="font-size:28px"><%= @game.code %></strong></p>
+  <p class="muted">Введіть імʼя, пароль і зробіть селфі, щоб приєднатися.</p>
+</div>
+<div class="card">
+  <%= render "sessions/form", url: join_create_path(@game.code), submit: "Приєднатися до гри", with_selfie: true %>
+</div>

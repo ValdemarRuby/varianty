@@ -1,0 +1,26 @@
+<%= form_with url: url, method: :post, local: true, html: { multipart: true } do |f| %>
+  <div class="field">
+    <%= label_tag :name, "Імʼя" %>
+    <%= text_field_tag :name, params[:name], autocomplete: "nickname", required: true, placeholder: "Напр. Олена" %>
+  </div>
+  <div class="field">
+    <%= label_tag :password, "Пароль" %>
+    <%= password_field_tag :password, nil, required: true, placeholder: "мінімум 3 символи" %>
+    <p class="muted" style="font-size:13px">Нове імʼя — створимо акаунт. Існуюче — введіть свій пароль.</p>
+  </div>
+
+  <% if local_assigns[:with_selfie] %>
+    <div class="selfie-box" data-controller="selfie">
+      <img data-selfie-target="preview" class="selfie-preview hidden" alt="прев'ю">
+      <div data-selfie-target="placeholder" class="selfie-placeholder">📷</div>
+      <%= file_field_tag :selfie, accept: "image/*", capture: "user",
+            data: { selfie_target: "input", action: "change->selfie#changed" },
+            style: "display:none", required: true %>
+      <div style="margin-top:12px">
+        <button type="button" class="btn btn-gold" data-action="selfie#choose">Зробити / вибрати селфі</button>
+      </div>
+    </div>
+  <% end %>
+
+  <%= submit_tag submit, class: "btn btn-primary btn-block", style: "margin-top:12px" %>
+<% end %>

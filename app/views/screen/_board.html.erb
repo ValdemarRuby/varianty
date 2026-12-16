@@ -1,0 +1,10 @@
+<div class="board">
+  <% unless local_assigns[:compact] %><h2 class="center">🏆 Таблиця лідерів</h2><% end %>
+  <% game.leaderboard.reject { |gp| gp.user_id == game.host_id }.each_with_index do |gp, i| %>
+    <div class="row <%= 'first' if i == 0 %>">
+      <div class="rank"><%= i + 1 %></div>
+      <%= player_avatar(gp.user, size: 44) %>
+      <div class="pts"><%= gp.score %> б.</div>
+    </div>
+  <% end %>
+</div>

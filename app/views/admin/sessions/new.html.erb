@@ -1,0 +1,14 @@
+<div class="center"><h1>🔐 Адмінка</h1><p class="muted">Керування банком питань</p></div>
+<div class="card">
+  <%= form_with url: admin_login_path, method: :post do |f| %>
+    <div class="field">
+      <%= label_tag :password, "Пароль адміністратора" %>
+      <%= password_field_tag :password, nil, required: true, autofocus: true %>
+    </div>
+    <%= submit_tag "Увійти", class: "btn btn-primary btn-block" %>
+  <% end %>
+  <p class="muted center" style="margin-top:12px;font-size:13px">
+    Пароль задається у змінній середовища <code>ADMIN_PASSWORD</code>
+    (у режимі розробки за замовчуванням <code>admin</code>).
+  </p>
+</div>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <title>Варіанти</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0b2c1d">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "varianty", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    <link rel="manifest" href="<%= asset_path('manifest.json') rescue '/manifest.json' %>">
+  </head>
+  <body class="app">
+    <% if flash[:notice] %><div class="flash notice"><%= flash[:notice] %></div><% end %>
+    <% if flash[:alert] %><div class="flash alert"><%= flash[:alert] %></div><% end %>
+    <main class="container">
+      <%= yield %>
+    </main>
+  </body>
+</html>

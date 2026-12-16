@@ -1,0 +1,6 @@
+<% submitted = round ? round.submitted_user_ids : [] %>
+<div class="players-grid">
+  <% game.game_players.includes(:user).where.not(user_id: game.host_id).each do |gp| %>
+    <%= player_avatar(gp.user, size: 88, answered: submitted.include?(gp.user_id)) %>
+  <% end %>
+</div>

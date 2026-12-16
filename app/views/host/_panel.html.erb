@@ -1,0 +1,87 @@
+<% players = game.game_players.includes(:user).where.not(user_id: game.host_id) %>
+
+<div class="card">
+  <div style="display:flex;align-items:center;gap:10px">
+    <strong>Статус:</strong>
+    <% if game.lobby? %><span class="pill writing">Лобі</span>
+    <% elsif game.finished? %><span class="pill results">Завершено</span>
+    <% elsif round %><span class="pill <%= round.phase %>"><%= t("game.phases.#{round.phase}") %></span> · Раунд <%= round.number %>
+    <% end %>
+    <span style="margin-left:auto" class="muted"><%= players.count %>/<%= Game::MAX_PLAYERS %> гравців</span>
+  </div>
+</div>
+
+<%# ---- Controls per state ---- %>
+<div class="controls">
+  <% if game.lobby? %>
+    <p class="muted center">Дочекайтеся, поки гравці приєднаються (скануючи QR на екрані), і почніть.</p>
+    <%= button_to "▶ Почати раунд", start_round_game_path(game), method: :post, class: "btn btn-primary btn-block", disabled: players.empty? %>
+
+  <% elsif round&.writing? %>
+    <%= form_with url: add_decoy_game_path(game), method: :post do |f| %>
+      <div class="field">
+        <%= label_tag :text, "Ваша брехня-підступ (необовʼязково)" %>
+        <%= text_field_tag :text, nil, placeholder: "хибний, але правдоподібний варіант" %>
+      </div>
+      <%= submit_tag "Додати мою брехню", class: "btn btn-gold btn-block" %>
+    <% end %>
+    <%= button_to "⏭ Перейти до голосування", to_voting_game_path(game), method: :post, class: "btn btn-primary btn-block" %>
+
+  <% elsif round&.voting? %>
+    <%= button_to "👁 Показати результати й нарахувати бали", reveal_game_path(game), method: :post, class: "btn btn-primary btn-block" %>
+
+  <% elsif round&.results? %>
+    <%= button_to "▶ Наступний раунд", next_round_game_path(game), method: :post, class: "btn btn-primary btn-block" %>
+    <%= button_to "🏁 Завершити гру", finish_game_path(game), method: :post, class: "btn btn-ghost btn-block" %>
+  <% elsif game.finished? %>
+    <p class="center">Гру завершено. <a href="<%= screen_game_path(game) %>" target="_blank">Підсумки на екрані →</a></p>
+  <% end %>
+</div>
+
+<%# ---- Current question + answers detail ---- %>
+<% if round %>
+  <div class="card">
+    <h3>Питання (Раунд <%= round.number %>)</h3>
+    <p style="font-size:18px"><%= round.question.prompt %></p>
+    <p><strong>✓ Правильна відповідь:</strong> <span style="color:var(--gold-2)"><%= round.question.correct_answer %></span></p>
+  </div>
+
+  <div class="card">
+    <h3>Хто відповів <span class="muted">(<%= round.submitted_user_ids.size %>/<%= players.count %>)</span></h3>
+    <% submitted = round.submitted_user_ids %>
+    <% players.each do |gp| %>
+      <div class="host-row">
+        <%= player_avatar(gp.user, size: 40, answered: submitted.include?(gp.user_id)) %>
+        <div>
+          <strong><%= gp.name %></strong>
+          <% ans = round.answers.find_by(user_id: gp.user_id, kind: %w[player player_matched host_decoy]) %>
+          <% if round.results? || round.voting? %>
+            <% if ans %><div class="muted">«<%= ans.text %>»<% if ans.matched_truth %> — 🎯 збіг з правдою!<% end %></div><% end %>
+          <% end %>
+        </div>
+        <span class="time">
+          <% if submitted.include?(gp.user_id) %>
+            <% a = round.answers.find_by(user_id: gp.user_id) %>
+            <%= a&.submitted_ms ? "#{(a.submitted_ms/1000.0).round(1)} с" : "✓" %>
+          <% else %>⏳<% end %>
+        </span>
+      </div>
+    <% end %>
+  </div>
+
+  <% if round.answers.exists?(kind: "host_decoy") %>
+    <div class="answer-chip host_decoy">Ваша брехня-підступ: «<%= round.answers.find_by(kind: 'host_decoy').text %>»</div>
+  <% end %>
+<% end %>
+
+<%# ---- Scores ---- %>
+<div class="card">
+  <h3>🏆 Бали</h3>
+  <% game.leaderboard.reject { |gp| gp.user_id == game.host_id }.each_with_index do |gp, i| %>
+    <div class="host-row">
+      <div class="rank" style="width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800"><%= i+1 %></div>
+      <strong><%= gp.name %></strong>
+      <span class="time"><%= gp.score %> б.</span>
+    </div>
+  <% end %>
+</div>
