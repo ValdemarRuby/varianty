@@ -7,12 +7,12 @@
   <%= render "form", question: @question, url: admin_questions_path, method: :post, submit: "Додати" %>
 </div>
 
-<%# A new number updates only the order list and the numbers (move.turbo_stream.erb), so the cards stay where they are. %>
+<%# A new number updates only the order list (move.turbo_stream.erb), so the cards stay where they are. %>
 <div id="questions_list" data-controller="keep-scroll steady" data-keep-scroll-key-value="questions" style="overflow-anchor:none">
 <div class="card">
   <h3>🔢 Порядок у грі</h3>
   <div id="order_list"><%= render "order_list", questions: @questions %></div>
-  <p class="muted" style="margin-bottom:0">Питання з номером ідуть першими, за зростанням. Решта після них випадково. Зміни діють уже з наступного питання.</p>
+  <p class="muted" style="margin-bottom:0">Питання з номером ідуть першими, за зростанням. Решта після них випадково. У кожній категорії можна починати з 1. Зміни діють уже з наступного питання.</p>
 </div>
 
 <% by_category = @questions.group_by(&:category) %>

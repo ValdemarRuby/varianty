@@ -1,3 +1,12 @@
-<% questions.select(&:position).each do |q| %>
-  <div style="margin:6px 0"><strong><%= q.position %>.</strong> <%= q.prompt %></div>
+<% Question::CATEGORIES.each do |category, name| %>
+  <% numbered = questions.select { |q| q.category == category && q.position } %>
+  <% next if numbered.empty? %>
+  <% counts = numbered.map(&:position).tally %>
+  <div class="muted" style="margin-top:10px">📁 <%= name %></div>
+  <% numbered.each do |q| %>
+    <div style="margin:6px 0">
+      <strong><%= q.position %>.</strong> <%= q.prompt %>
+      <% if counts[q.position] > 1 %><span class="same-number" style="color:#ff9d8f">⚠️ однаковий номер</span><% end %>
+    </div>
+  <% end %>
 <% end %>

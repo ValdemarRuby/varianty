@@ -16,11 +16,10 @@ class Question < ApplicationRecord
   validates :position, numericality: { only_integer: true, in: 1..10_000 }, allow_nil: true
   validate :answers_differ
 
-  before_save :make_room, if: -> { position.present? && will_save_change_to_position? }
-
   scope :global, -> { where(game_id: nil) }
 
   # Numbered questions first, in order; the rest follow at random.
+  # With equal numbers, the question added earlier goes first.
   scope :in_game_order, -> {
     order(Arel.sql("questions.position ASC NULLS LAST, CASE WHEN questions.position IS NULL THEN RANDOM() END, questions.id"))
   }
@@ -42,14 +41,6 @@ class Question < ApplicationRecord
   end
 
   private
-
-  # If the number is taken, moves that question and the ones after it down by one.
-  def make_room
-    others = Question.global.where.not(id: id)
-    return unless others.exists?(position: position)
-
-    others.where("questions.position >= ?", position).update_all('"position" = "position" + 1')
-  end
 
   def answers_differ
     return if wrong_answer.blank? || Answer.normalize(wrong_answer) != Answer.normalize(correct_answer)

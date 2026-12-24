@@ -32,15 +32,29 @@ class QuestionOrderTest < ActionDispatch::IntegrationTest
     move(@b, 2)
     move(@c, 3)
     assert_equal "A", next_prompt
-    move(@c, 2)
+    move(@c, 1)
     assert_equal %w[C B], [next_prompt, next_prompt]
   end
 
-  test "a taken number pushes the others down" do
+  test "setting a number never changes the numbers of other questions" do
     move(@a, 1)
     move(@b, 2)
     move(@c, 1)
-    assert_equal [2, 3, 1], [@a, @b, @c].map { |q| q.reload.position }
+    assert_equal [1, 2, 1], [@a, @b, @c].map { |q| q.reload.position }
+    assert_equal %w[A C B], [next_prompt, next_prompt, next_prompt]
+  end
+
+  test "equal numbers are marked, but only inside one category" do
+    @b.update!(category: "christmas")
+    @a.update!(category: "general")
+    @c.update!(category: "general")
+    move(@a, 1)
+    move(@b, 1)
+    get admin_questions_path
+    assert_select "#order_list .same-number", 0
+    move(@c, 1)
+    get admin_questions_path
+    assert_select "#order_list .same-number", 2
   end
 
   test "the number can be cleared, and a wrong one is ignored" do
@@ -60,14 +74,13 @@ class QuestionOrderTest < ActionDispatch::IntegrationTest
     assert_select "input.order-input[value='1']"
   end
 
-  test "a new number updates only the numbers, without reloading the page" do
+  test "a new number updates only the order list, without reloading the page" do
     move(@a, 1)
     patch move_admin_question_path(@b), params: { position: 1 }, as: :turbo_stream
     assert_response :success
-    assert_equal [2, 1], [@a, @b].map { |q| q.reload.position }
+    assert_equal [1, 1], [@a, @b].map { |q| q.reload.position }
     assert_select "turbo-stream[action='update'][target='order_list']", 1
-    assert_select "turbo-stream[action='replace'][target='order_input_#{@a.id}']", 1
-    assert_select "turbo-stream[target='order_input_#{@b.id}']", 0
+    assert_select "turbo-stream", 1
   end
 
   test "a refused number is put back in the field" do

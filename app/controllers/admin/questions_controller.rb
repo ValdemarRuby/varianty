@@ -30,21 +30,16 @@ module Admin
 
     # Quick change of the order from the list. Skips the other checks, so it also
     # works for older questions that don't have a wrong answer yet.
+    # Never changes the numbers of other questions.
     def move
-      before = Question.global.pluck(:id, :position).to_h
       @question.position = params[:position].presence
       @question.validate
-      valid = @question.errors[:position].empty?
-      @question.save!(validate: false) if valid
+      @refused = @question.errors[:position].any?
+      @refused ? @question.restore_attributes : @question.save!(validate: false)
 
       respond_to do |format|
         format.html { redirect_to admin_questions_path, status: :see_other }
-        format.turbo_stream do
-          @questions = ordered_questions.to_a
-          # A taken number pushes others down, so their numbers are refreshed too.
-          # The edited field already shows the right number, unless it was refused.
-          @changed = @questions.select { |q| q.id == @question.id ? !valid : q.position != before[q.id] }
-        end
+        format.turbo_stream { @questions = ordered_questions.to_a }
       end
     end
 
