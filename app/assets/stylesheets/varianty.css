@@ -318,3 +318,11 @@ input.order-input[type=number]{width:76px;padding:8px 10px;font-size:16px;text-a
 .screen-body .award .many .avatar-name{width:calc(var(--sz) + var(--u)*3);margin-left:calc(var(--u)*-1.5);margin-right:calc(var(--u)*-1.5)}
 .award .many{column-gap:calc(var(--u)*3.4)}
 .award .many .award-pair{gap:calc(var(--u)*3)}
+
+/* Host: score correction */
+.player-row{flex-wrap:wrap}
+.player-row strong{flex:1 1 150px}
+.points-form summary{list-style:none;padding:8px 12px}
+.points-form summary::-webkit-details-marker{display:none}
+.points-form[open]{order:9;flex-basis:100%}
+.points-form form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}

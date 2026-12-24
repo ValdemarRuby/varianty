@@ -36,7 +36,7 @@ Rails.application.routes.draw do
       post :finish
     end
 
-    resources :players, only: [:destroy]   # host removes a player
+    resources :players, only: [:update, :destroy]   # host corrects a score, removes a player
 
     resources :rounds, only: [] do
       member do

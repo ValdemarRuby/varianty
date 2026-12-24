@@ -45,6 +45,23 @@ class GameBroadcaster
       update(game, "host_frame", "host/panel", game: game, round: nil)
     end
 
+    # The host corrected a score. Nothing that a player may be typing into is
+    # redrawn, and the screen is redrawn only when it shows the scores.
+    def score_changed(game, player)
+      game.reload
+      round = game.current_round
+      scores_shown = game.finished? || (game.in_progress? && (round.nil? || round.results?))
+      update(game, "screen_frame", "screen/stage", game: game, round: round) if scores_shown
+
+      stream = "game_#{game.id}_player_#{player.user_id}"
+      if scores_shown
+        Turbo::StreamsChannel.broadcast_update_to(stream, target: "play_frame", partial: "play/surface",
+                                                  locals: { game: game, round: round, me: player.user })
+      else
+        Turbo::StreamsChannel.broadcast_update_to(stream, target: "my_score", html: "#{player.score} б.")
+      end
+    end
+
     # The host removed a player: tell their phone and take them off the screen.
     def player_removed(game, user)
       game.reload

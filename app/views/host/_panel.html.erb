@@ -101,6 +101,7 @@
       <%= player_avatar(gp.user, size: 40) %>
       <strong><%= gp.name %></strong>
       <span class="time"><%= gp.score %> б.</span>
+      <%= render "host/points_form", game: game, player: gp %>
       <% unless game.finished? %>
         <% question = game.lobby? ? "Видалити гравця #{gp.name}? Він зможе приєднатися знову." : "Видалити гравця #{gp.name}? Гра вже триває, повернутися він не зможе." %>
         <%= button_to "Видалити", game_player_path(game, gp), method: :delete,

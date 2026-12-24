@@ -1,0 +1,13 @@
+<%# Kept as it is when the panel is redrawn, so an open form isn't closed by someone's vote. %>
+<%= tag.details id: "points_#{player.id}", class: "points-form",
+      data: { turbo_permanent: true, controller: "points", points_name_value: player.name } do %>
+  <summary class="btn btn-ghost btn-small">± бали</summary>
+  <%= form_with url: game_player_path(game, player), method: :patch, data: { action: "turbo:submit-end->points#close" } do |f| %>
+    <%= f.number_field :amount, value: 1, min: 1, max: PlayersController::MAX_CORRECTION, required: true, class: "order-input",
+          "aria-label": "Скільки балів", data: { points_target: "amount" } %>
+    <%= f.button "− Відняти", name: "change", value: "subtract", class: "btn btn-ghost btn-small",
+          data: { action: "points#prepare", turbo_confirm: "Відняти бали у гравця #{player.name}?" } %>
+    <%= f.button "+ Додати", name: "change", value: "add", class: "btn btn-gold btn-small",
+          data: { action: "points#prepare", turbo_confirm: "Додати бали гравцю #{player.name}?" } %>
+  <% end %>
+<% end %>
