@@ -41,7 +41,7 @@
     <%= button_to "⏭ Не чекати, завершити збір відповідей", to_voting_game_path(game), method: :post, class: "btn btn-primary btn-block" %>
 
   <% elsif round.collected? %>
-    <p class="muted center">Відповіді зібрано. Варіанти поки приховані й зʼявляться на екрані, коли запустите голосування.</p>
+    <p class="muted center">Усі варіанти вже на екрані. Обговоріть їх разом, а коли будете готові, запустіть голосування.</p>
     <%= button_to "🗳 Запустити голосування (#{game.voting_seconds} с)", start_voting_game_path(game), method: :post, class: "btn btn-primary btn-block" %>
 
   <% elsif round.voting? %>

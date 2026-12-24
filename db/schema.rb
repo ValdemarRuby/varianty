@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_24_150001) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_24_160001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -107,6 +107,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_24_150001) do
     t.index ["question_id"], name: "index_rounds_on_question_id"
   end
 
+  create_table "selfies", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "content_type", null: false
+    t.binary "data", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_selfies_on_user_id", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
     t.string "password_digest", null: false
@@ -138,6 +147,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_24_150001) do
   add_foreign_key "questions", "games"
   add_foreign_key "rounds", "games"
   add_foreign_key "rounds", "questions"
+  add_foreign_key "selfies", "users", on_delete: :cascade
   add_foreign_key "votes", "answers"
   add_foreign_key "votes", "rounds"
   add_foreign_key "votes", "users"

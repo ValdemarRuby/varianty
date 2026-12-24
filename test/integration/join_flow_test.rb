@@ -35,8 +35,31 @@ class JoinFlowTest < ActionDispatch::IntegrationTest
     assert_response :redirect
     user = User.find_by_name("Гравчиня")
     assert user.present?
-    assert user.selfie.attached?, "селфі має бути прикріплене"
+    assert user.selfie, "селфі має бути прикріплене"
     assert_redirected_to play_game_path(@game)
+  end
+
+  test "the photo is kept in the database and shown from there" do
+    post join_create_path(@game.code), params: { name: "Гравчиня", password: "secret", selfie: selfie_upload }
+    photo = Rails.root.join("test/fixtures/files/selfie.png").binread
+    selfie = User.find_by_name("Гравчиня").selfie
+    assert_equal photo, Selfie.find(selfie.id).data
+
+    get screen_game_path(@game)
+    src = css_select("img.avatar-img").first["src"]
+    assert_equal selfie.path, src
+    get src
+    assert_response :success
+    assert_equal "image/png", response.media_type
+    assert_equal photo, response.body.b
+
+    get "/selfies/#{selfie.id}"
+    assert_response :not_found
+  end
+
+  test "a new photo replaces the old one" do
+    2.times { post join_create_path(@game.code), params: { name: "Гравчиня", password: "secret", selfie: selfie_upload } }
+    assert_equal 1, Selfie.where(user: User.find_by_name("Гравчиня")).count
   end
 
   test "joining without selfie is rejected" do

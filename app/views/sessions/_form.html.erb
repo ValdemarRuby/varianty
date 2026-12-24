@@ -14,7 +14,7 @@
       <video data-selfie-target="video" class="selfie-preview selfie-video hidden" playsinline muted></video>
       <img data-selfie-target="preview" class="selfie-preview hidden" alt="Ваше селфі">
       <div data-selfie-target="placeholder" class="selfie-placeholder">📷</div>
-      <%= file_field_tag :selfie, accept: SessionsController::SELFIE_TYPES.join(","),
+      <%= file_field_tag :selfie, accept: Selfie::TYPES.join(","),
             data: { selfie_target: "input", action: "change->selfie#changed" },
             style: "display:none" %>
       <p data-selfie-target="message" class="selfie-message" role="status"></p>

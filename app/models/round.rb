@@ -15,7 +15,7 @@ class Round < ApplicationRecord
 
   def reading? = phase == "reading" # the question is shown, nobody can answer yet
   def writing? = phase == "writing"
-  def collected? = phase == "collected" # answers are in, options stay hidden until voting starts
+  def collected? = phase == "collected" # all options are shown and discussed, voting is still closed
   def voting?  = phase == "voting"
   def revealing? = phase == "revealing" # results shown one answer at a time
   def results? = phase == "results"
@@ -47,7 +47,7 @@ class Round < ApplicationRecord
     end
   end
 
-  # Shows the options, opens voting on the phones and starts its countdown.
+  # Opens voting on the phones and starts its countdown.
   def start_voting!
     with_lock do
       next unless collected?

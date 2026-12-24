@@ -55,7 +55,7 @@ class RoundTimersTest < ActionDispatch::IntegrationTest
     assert @round.reload.collected?
   end
 
-  test "the host starts voting after everyone has answered" do
+  test "all options are shown for discussion until the host starts voting" do
     @round.start_writing!
     @round.answers.create!(user: @second, text: "вигадка", kind: "player")
     login_as("Перший")
@@ -64,9 +64,11 @@ class RoundTimersTest < ActionDispatch::IntegrationTest
 
     get screen_game_path(@game)
     assert_match "Усі відповіли", response.body
-    assert_select ".option", count: 0
-    assert_no_match "остання відповідь", response.body
+    assert_select ".option", count: @round.voting_options.count
+    assert_select ".option .txt", text: "остання відповідь"
+    assert_select ".option .tag", count: 0 # nothing gives the truth away
     get play_game_path(@game)
+    assert_select ".opt-row", count: @round.voting_options.count
     assert_select ".opt-btn", count: 0
     post vote_game_round_path(@game, @round, answer_id: @round.truth_answer.id)
     assert_equal 0, @round.votes.count

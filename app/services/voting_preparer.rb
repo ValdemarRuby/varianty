@@ -1,5 +1,5 @@
 # Closes writing and prepares the options (writing -> collected).
-# They are shown together with the voting timer, when the host says so, see Round#start_voting!.
+# They are shown at once for discussion; the host starts voting, see Round#start_voting!.
 # Handles truth-matching bonus and builds the shuffled option list:
 # player bluffs + host decoy (optional) + the question's wrong answer + the truth.
 class VotingPreparer

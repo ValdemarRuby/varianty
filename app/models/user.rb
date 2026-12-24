@@ -1,7 +1,8 @@
 class User < ApplicationRecord
   has_secure_password
 
-  has_one_attached :selfie
+  # Without the photo itself, so lists of players stay fast.
+  has_one :selfie, -> { select(:id, :user_id, :updated_at) }, dependent: :destroy
 
   has_many :game_players, dependent: :destroy
   has_many :games, through: :game_players
@@ -17,6 +18,13 @@ class User < ApplicationRecord
 
   def self.find_by_name(name)
     find_by(normalized_name: name.to_s.strip.downcase)
+  end
+
+  # Saves the uploaded photo, replacing the previous one.
+  def save_selfie(file)
+    photo = Selfie.find_or_initialize_by(user_id: id)
+    photo.update(content_type: file.content_type, data: file.read)
+    reload_selfie
   end
 
   def set_normalized_name

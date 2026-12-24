@@ -25,11 +25,10 @@
     <%= render "screen/answered_players", game: game, round: round %>
 
   <% elsif round.collected? %>
-    <div class="pill writing">Відповіді зібрано</div>
-    <h1><%= round.everyone_submitted? ? "Усі відповіли!" : "Час вийшов!" %></h1>
+    <div class="pill voting">Обговорення</div>
     <div class="question-big"><%= round.question.prompt %></div>
-    <p class="muted">Зараз побачимо всі варіанти. Приготуйтеся голосувати!</p>
-    <%= render "screen/answered_players", game: game, round: round %>
+    <p class="muted"><%= round.everyone_submitted? ? "Усі відповіли!" : "Час вийшов!" %> Обговоріть варіанти разом. Голосування почне ведучий</p>
+    <%= render "screen/options", round: round, reveal: false %>
 
   <% elsif round.voting? %>
     <div class="pill voting">Голосування</div>

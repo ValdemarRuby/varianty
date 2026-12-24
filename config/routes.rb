@@ -10,6 +10,8 @@ Rails.application.routes.draw do
   get  "join/:code", to: "sessions#join", as: :join
   post "join/:code", to: "sessions#join_create", as: :join_create
 
+  get "selfies/:id", to: "selfies#show", as: :selfie   # players' photos
+
   # Admin area for managing the global question bank
   get  "admin",        to: "admin/sessions#new",     as: :admin_login
   post "admin",        to: "admin/sessions#create"

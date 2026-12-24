@@ -50,22 +50,9 @@ export default class extends Controller {
 
   shoot() {
     const video = this.videoTarget
-    const side = Math.min(video.videoWidth, video.videoHeight)
-    if (!side) return
+    if (!video.videoWidth) return
 
-    // The middle square, at most 800 px: sharp on a projector, quick to upload.
-    const canvas = document.createElement("canvas")
-    canvas.width = canvas.height = Math.min(side, 800)
-    canvas.getContext("2d").drawImage(video, (video.videoWidth - side) / 2, (video.videoHeight - side) / 2,
-      side, side, 0, 0, canvas.width, canvas.height)
-
-    canvas.toBlob((blob) => {
-      const files = new DataTransfer()
-      files.items.add(new File([blob], "selfie.jpg", { type: "image/jpeg" }))
-      this.inputTarget.files = files.files
-      this.stop()
-      this.changed()
-    }, "image/jpeg", 0.9)
+    this.usePhoto(video, video.videoWidth, video.videoHeight, () => this.showPhoto())
   }
 
   gallery() {
@@ -73,9 +60,40 @@ export default class extends Controller {
     this.inputTarget.click()
   }
 
+  // A photo from the gallery or the phone's camera app: shown at once, then
+  // made smaller. If that fails, the original is sent.
   changed() {
     if (!this.hasPhoto) return
 
+    const file = this.inputTarget.files[0]
+    this.showPhoto()
+    const image = new Image()
+    image.onload = () => {
+      if (this.inputTarget.files[0] === file) this.usePhoto(image, image.naturalWidth, image.naturalHeight, () => {}, file)
+    }
+    image.src = this.previewTarget.src
+  }
+
+  // Puts the middle square of the picture into the file input, at most 800 px:
+  // sharp on a projector, quick to upload. Skipped if `file` was replaced meanwhile.
+  usePhoto(source, width, height, done, file = null) {
+    const side = Math.min(width, height)
+    const canvas = document.createElement("canvas")
+    canvas.width = canvas.height = Math.min(side, 800)
+    canvas.getContext("2d").drawImage(source, (width - side) / 2, (height - side) / 2,
+      side, side, 0, 0, canvas.width, canvas.height)
+
+    canvas.toBlob((blob) => {
+      if (!blob || (file && this.inputTarget.files[0] !== file)) return
+
+      const files = new DataTransfer()
+      files.items.add(new File([blob], "selfie.jpg", { type: "image/jpeg" }))
+      this.inputTarget.files = files.files
+      done()
+    }, "image/jpeg", 0.9)
+  }
+
+  showPhoto() {
     this.stop()
     this.say("")
     this.previewTarget.src = URL.createObjectURL(this.inputTarget.files[0])

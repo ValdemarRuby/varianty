@@ -326,3 +326,8 @@ input.order-input[type=number]{width:76px;padding:8px 10px;font-size:16px;text-a
 .points-form summary::-webkit-details-marker{display:none}
 .points-form[open]{order:9;flex-basis:100%}
 .points-form form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+
+/* Discussion on the phone: the options as a plain list, nothing to press yet */
+.opt-row{display:flex;gap:12px;align-items:center;margin:7px 0;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.1);overflow-wrap:anywhere}
+.opt-row .num{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:var(--gold);color:var(--ink);font-weight:900;display:flex;align-items:center;justify-content:center}
+.opt-row span:last-child{min-width:0}

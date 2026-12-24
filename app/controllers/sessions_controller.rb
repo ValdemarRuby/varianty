@@ -1,8 +1,4 @@
 class SessionsController < ApplicationController
-  # Formats every browser can show. HEIC is left out on purpose: Chrome can't
-  # display it, and iPhones convert to JPEG when HEIC isn't accepted.
-  SELFIE_TYPES = %w[image/jpeg image/png image/webp].freeze
-
   # Generic login (name + password), used outside the QR flow.
   def new
   end
@@ -34,8 +30,13 @@ class SessionsController < ApplicationController
   def join_create
     @game = Game.find_by!(code: params[:code].to_s.upcase)
 
-    if params[:selfie].present? && !SELFIE_TYPES.include?(params[:selfie].content_type)
+    if params[:selfie].present? && !Selfie::TYPES.include?(params[:selfie].content_type)
       flash.now[:alert] = "Цей формат фото не підтримується. Виберіть JPG або PNG."
+      return render :join, status: :unprocessable_content
+    end
+
+    if params[:selfie].present? && params[:selfie].size > Selfie::MAX_SIZE
+      flash.now[:alert] = "Фото завелике. Виберіть файл до 10 МБ."
       return render :join, status: :unprocessable_content
     end
 
@@ -45,9 +46,9 @@ class SessionsController < ApplicationController
       return render :join, status: :unprocessable_content
     end
 
-    attach_selfie(user)
+    user.save_selfie(params[:selfie]) if params[:selfie].present?
 
-    unless user.selfie.attached?
+    unless user.selfie
       flash.now[:alert] = "Додайте селфі, щоб приєднатися."
       return render :join, status: :unprocessable_content
     end
@@ -75,12 +76,6 @@ class SessionsController < ApplicationController
       user = User.create(name: name, password: password)
       user.persisted? ? user : nil
     end
-  end
-
-  def attach_selfie(user)
-    file = params[:selfie]
-    return if file.blank?
-    user.selfie.attach(file)
   end
 
   def after_login_path

@@ -49,19 +49,11 @@ module ApplicationHelper
     ).html_safe
   end
 
-  # Avatar: selfie thumbnail if attached, else colored initial.
+  # Avatar: selfie if there is one, else colored initial.
   def player_avatar(user, size: 72, answered: false)
     inner =
-      if user.selfie.attached?
-        # Use the original (CSS crops via object-fit) to avoid depending on
-        # libvips/imagemagick being installed. Falls back to initial on error.
-        begin
-          image_tag(rails_blob_path(user.selfie, only_path: true),
-                    alt: user.name, class: "avatar-img", loading: "lazy")
-        rescue StandardError
-          content_tag(:span, user.initial, class: "avatar-initial",
-                      style: "background:#{user.avatar_color}")
-        end
+      if user.selfie
+        image_tag(user.selfie.path, alt: user.name, class: "avatar-img", loading: "lazy")
       else
         content_tag(:span, user.initial, class: "avatar-initial",
                     style: "background:#{user.avatar_color}")

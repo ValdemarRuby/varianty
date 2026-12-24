@@ -9,8 +9,7 @@ Rails.application.configure do
   config.public_file_server.enabled = ENV["RAILS_SERVE_STATIC_FILES"].present? || true
   config.assets.compile = false
 
-  # Active Storage: local disk by default. For Heroku's ephemeral FS,
-  # set up S3 (see README) if you need selfies to persist across restarts.
+  # Not used for selfies: they are stored in the database (see Selfie).
   config.active_storage.service = :local
 
   config.force_ssl = true

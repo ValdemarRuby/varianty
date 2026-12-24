@@ -47,9 +47,13 @@
   <% end %>
 
 <% elsif round.collected? %>
-  <div class="card center">
-    <h3>Відповіді зібрано ✅</h3>
-    <p>Варіанти зʼявляться, коли ведучий запустить голосування.</p>
+  <div class="card">
+    <h3>Обговорення 💬</h3>
+    <p style="font-size:17px"><%= round.question.prompt %></p>
+    <% round.voting_options.each do |opt| %>
+      <div class="opt-row"><span class="num"><%= opt.position %></span><span><%= opt.text %></span></div>
+    <% end %>
+    <p class="muted center">Обговоріть варіанти. Голосувати можна буде, коли ведучий запустить час.</p>
   </div>
 
 <% elsif round.voting? %>
