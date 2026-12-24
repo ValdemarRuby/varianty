@@ -13,8 +13,16 @@
     <%= f.text_field :correct_answer, required: true, placeholder: "Напр. Три" %>
   </div>
   <div class="field">
+    <%= f.label :wrong_answer, "Неправильна відповідь (−1 бал тому, хто її вибере)" %>
+    <%= f.text_field :wrong_answer, required: true, placeholder: "Напр. Два" %>
+  </div>
+  <div class="field">
     <%= f.label :category, "Категорія" %>
-    <%= f.text_field :category, value: (question.category.presence || "general"), placeholder: "general / christmas / words" %>
+    <%= f.select :category, Question::CATEGORIES.invert.to_a %>
+  </div>
+  <div class="field">
+    <%= f.label :position, "Порядок у грі (необовʼязково)" %>
+    <%= f.number_field :position, min: 1, max: 10_000, placeholder: "Порожньо — випадково, після пронумерованих" %>
   </div>
   <%= f.submit submit, class: "btn btn-primary btn-block" %>
 <% end %>

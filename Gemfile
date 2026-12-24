@@ -20,6 +20,8 @@ group :development, :test do
   gem "debug", platforms: %i[ mri windows ]
   # Loads environment variables from a local .env file (never committed).
   gem "dotenv-rails"
+  # Rails 7.1 is incompatible with minitest 6.x; pin to the 5.x line.
+  gem "minitest", "~> 5.25"
 end
 
 group :development do

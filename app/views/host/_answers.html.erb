@@ -1,0 +1,23 @@
+  <div class="card">
+    <h3>Хто відповів <span class="muted">(<%= round.submitted_user_ids.size %>/<%= players.count %>)</span></h3>
+    <% if round.voting? %><p>🗳 Проголосували: <strong><%= round.votes.count %></strong> з <%= players.count %></p><% end %>
+    <% submitted = round.submitted_user_ids %>
+    <% players.each do |gp| %>
+      <div class="host-row">
+        <%= player_avatar(gp.user, size: 40, answered: submitted.include?(gp.user_id)) %>
+        <div>
+          <strong><%= gp.name %></strong>
+          <% ans = round.answers.find_by(user_id: gp.user_id, kind: %w[player player_matched host_decoy]) %>
+          <% if round.collected? || round.voting? || round.revealing? || round.results? %>
+            <% if ans %><div class="muted">«<%= ans.text %>»<% if ans.matched_truth %> — 🎯 збіг з правдою!<% end %></div><% end %>
+          <% end %>
+        </div>
+        <span class="time">
+          <% if submitted.include?(gp.user_id) %>
+            <% a = round.answers.find_by(user_id: gp.user_id) %>
+            <%= a&.submitted_ms ? "#{(a.submitted_ms/1000.0).round(1)} с" : "✓" %>
+          <% else %>⏳<% end %>
+        </span>
+      </div>
+    <% end %>
+  </div>

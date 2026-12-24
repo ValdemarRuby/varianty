@@ -8,12 +8,19 @@ class User < ApplicationRecord
   has_many :hosted_games, class_name: "Game", foreign_key: :host_id, dependent: :destroy
 
   validates :name, presence: true, length: { minimum: 1, maximum: 40 }
+  validates :normalized_name, uniqueness: true
   validates :password, length: { minimum: 3 }, allow_nil: true
 
   normalizes :name, with: ->(n) { n.strip }
 
+  before_validation :set_normalized_name
+
   def self.find_by_name(name)
-    where("lower(name) = ?", name.to_s.strip.downcase).first
+    find_by(normalized_name: name.to_s.strip.downcase)
+  end
+
+  def set_normalized_name
+    self.normalized_name = name.to_s.strip.downcase
   end
 
   # Avatar fallback: colored initial when no selfie

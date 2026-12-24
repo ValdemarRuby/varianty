@@ -1,6 +1,7 @@
-# Transitions a round from writing -> voting.
+# Closes writing and prepares the options (writing -> collected).
+# They are shown together with the voting timer, when the host says so, see Round#start_voting!.
 # Handles truth-matching bonus and builds the shuffled option list:
-# player bluffs + host decoy (optional) + the truth.
+# player bluffs + host decoy (optional) + the question's wrong answer + the truth.
 class VotingPreparer
   BONUS_FOR_TRUTH_MATCH = 1
 
@@ -14,10 +15,16 @@ class VotingPreparer
   end
 
   def call
-    ensure_truth_answer!
-    detect_truth_matches!
-    assign_positions!
-    @round.update!(phase: "voting", phase_started_at: Time.current)
+    # Locked, because the timer, the last answer and the host can all get here at once.
+    @round.with_lock do
+      next unless @round.writing?
+
+      ensure_truth_answer!
+      detect_truth_matches!
+      add_trap!
+      assign_positions!
+      @round.update!(phase: "collected", phase_started_at: nil)
+    end
     @round
   end
 
@@ -43,6 +50,18 @@ class VotingPreparer
         award(ans.user_id, BONUS_FOR_TRUTH_MATCH)
       end
     end
+  end
+
+  # The question's own wrong answer. Left out if somebody already wrote the
+  # same thing, so the list never shows two identical options.
+  def add_trap!
+    trap = @round.question.wrong_answer
+    return if trap.blank?
+
+    taken = @round.answers.votable.pluck(:text).map { |text| Answer.normalize(text) }
+    return if taken.include?(Answer.normalize(trap))
+
+    @round.answers.create!(user: nil, text: trap, kind: "trap")
   end
 
   def assign_positions!

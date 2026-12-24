@@ -1,8 +1,4 @@
-<div class="stage" data-controller="timer"
-     <% if round&.writing? && round.ends_at %>
-       data-timer-ends-at-value="<%= (round.ends_at.to_f * 1000).to_i %>"
-       data-timer-total-value="<%= game.answer_seconds %>"
-     <% end %>>
+<div class="stage" <%= tag.attributes(data: timer_data(round, controllers: "timer fit")) %>>
 
   <% if game.lobby? %>
     <%= render "screen/lobby", game: game %>
@@ -11,26 +7,47 @@
     <%= render "screen/finished", game: game %>
 
   <% elsif round.nil? %>
-    <h1>Готуємося…</h1>
+    <h1>Гру розпочато!</h1>
+    <%= render "screen/board", game: game, title: "Учасники" %>
+
+  <% elsif round.reading? %>
+    <div class="pill reading">Читаємо питання</div>
+    <h1>Раунд <%= round.number %></h1>
+    <div class="question-big reading-question"><%= round.question.prompt %></div>
+    <p class="muted">Подумайте, що збрехати. Відповідати можна буде, коли піде час</p>
 
   <% elsif round.writing? %>
     <div class="pill writing">Пишемо варіанти</div>
     <h1>Раунд <%= round.number %></h1>
     <div class="question-big"><%= round.question.prompt %></div>
-    <%= render "screen/timer", total: game.answer_seconds %>
+    <%= render "screen/timer", total: round.seconds_remaining %>
     <p class="muted">Пишіть свою правдоподібну відповідь у телефоні 👇</p>
+    <%= render "screen/answered_players", game: game, round: round %>
+
+  <% elsif round.collected? %>
+    <div class="pill writing">Відповіді зібрано</div>
+    <h1><%= round.everyone_submitted? ? "Усі відповіли!" : "Час вийшов!" %></h1>
+    <div class="question-big"><%= round.question.prompt %></div>
+    <p class="muted">Зараз побачимо всі варіанти. Приготуйтеся голосувати!</p>
     <%= render "screen/answered_players", game: game, round: round %>
 
   <% elsif round.voting? %>
     <div class="pill voting">Голосування</div>
     <div class="question-big"><%= round.question.prompt %></div>
-    <p class="muted">Оберіть у телефоні номер варіанту, який вважаєте правильним</p>
+    <div class="vote-head">
+      <%= render "screen/timer", total: round.seconds_remaining %>
+      <p class="muted"><%= round.voting_open? ? "Оберіть у телефоні номер варіанту, який вважаєте правильним" : "Час вийшов! Зараз дізнаємося правду" %></p>
+    </div>
     <%= render "screen/options", round: round, reveal: false %>
+    <%= render "screen/answered_players", game: game, round: round %>
+
+  <% elsif round.revealing? %>
+    <%= render "screen/reveal", round: round %>
 
   <% elsif round.results? %>
     <div class="pill results">Результати</div>
-    <div class="question-big" style="font-size:clamp(22px,3.4vw,40px)"><%= round.question.prompt %></div>
+    <div class="question-big"><%= round.question.prompt %></div>
     <%= render "screen/options", round: round, reveal: true %>
-    <div style="margin-top:3vh"><%= render "screen/board", game: game, compact: true %></div>
+    <%= render "screen/board", game: game, compact: true %>
   <% end %>
 </div>

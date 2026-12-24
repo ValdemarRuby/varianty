@@ -10,7 +10,8 @@ class Game < ApplicationRecord
 
   validates :code, presence: true, uniqueness: true
   validates :status, inclusion: { in: STATUSES }
-  validates :answer_seconds, numericality: { greater_than: 0 }
+  validates :category, inclusion: { in: Question::CATEGORIES.keys }, allow_nil: true
+  validates :answer_seconds, :voting_seconds, numericality: { greater_than: 0 }
 
   before_validation :assign_code, on: :create
 
@@ -29,7 +30,13 @@ class Game < ApplicationRecord
   end
 
   def leaderboard
-    game_players.includes(:user).sort_by { |gp| -gp.score }
+    game_players.includes(:user).sort_by(&:standing_key)
+  end
+
+  # Everyone with the top score, so a tie has several winners.
+  def winners
+    standings = leaderboard.reject { |gp| gp.user_id == host_id }
+    standings.select { |gp| gp.score == standings.first.score }
   end
 
   # Returns the GamePlayer for a user, creating it if room allows (lobby only).

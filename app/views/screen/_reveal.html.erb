@@ -1,0 +1,39 @@
+<%# One step of the results: an answer, its author and everyone who chose it. %>
+<% answer = round.reveal_answer %>
+<% voters = answer.votes.includes(:user).order(:id).map(&:user) %>
+<% size = voters.size > 6 ? "many" : "few" %>
+<div class="question-big"><%= round.question.prompt %></div>
+
+<div class="reveal <%= answer.truth? ? 'truth' : answer.player? ? 'bluff' : 'wrong' %>">
+  <div class="reveal-label"><%= { "truth" => "Правильна відповідь", "player" => "Відповідь гравця", "host_decoy" => "Брехня ведучого" }.fetch(answer.kind, "Неправильна відповідь") %></div>
+  <% if answer.player? %>
+    <div class="reveal-people few">
+      <div class="reveal-person">
+        <%= player_avatar(answer.user, size: 120) %>
+        <span class="points plus">+<%= voters.size %></span>
+      </div>
+    </div>
+  <% end %>
+  <div class="reveal-text">«<%= answer.text %>»</div>
+</div>
+
+<% if voters.any? %>
+  <p class="reveal-hint"><%= answer.truth? ? "Вгадали:" : answer.player? ? "Повірили:" : "Попалися:" %></p>
+  <div class="reveal-people voters <%= size %>">
+    <% voters.each_with_index do |user, i| %>
+      <div class="reveal-person" style="--i:<%= i %>">
+        <%= player_avatar(user, size: 120) %>
+        <% unless answer.player? %>
+          <span class="points <%= answer.truth? ? 'plus' : 'minus' %>"><%= answer.truth? ? "+2" : "−1" %></span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <p class="reveal-hint"><%= answer.truth? ? "Ніхто не вгадав!" : "Ніхто не попався!" %></p>
+<% end %>
+
+<% if answer.truth? %>
+  <% matched = round.answers.where(kind: "player_matched").includes(:user).map { |a| a.user.name } %>
+  <% if matched.any? %><p class="reveal-hint">Самі написали правду (+1): <strong><%= matched.join(", ") %></strong></p><% end %>
+<% end %>

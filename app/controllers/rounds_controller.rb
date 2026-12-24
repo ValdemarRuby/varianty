@@ -18,12 +18,12 @@ class RoundsController < ApplicationController
       submitted_ms: ms
     )
 
-    GameBroadcaster.refresh(@game)
-
     # Auto-advance if everyone has answered
     if @round.reload.everyone_submitted?
       VotingPreparer.call(@round)
       GameBroadcaster.refresh(@game)
+    else
+      GameBroadcaster.progress(@game)
     end
 
     redirect_to play_game_path(@game), status: :see_other
@@ -32,12 +32,13 @@ class RoundsController < ApplicationController
   # Player votes for an option during voting phase.
   def vote
     return redirect_back_to_play("Зараз не час голосувати.") unless @round.voting?
+    return redirect_back_to_play("Час на голосування вийшов.") unless @round.voting_open?
     answer = @round.answers.find(params[:answer_id])
 
     vote = @round.votes.find_or_initialize_by(user: current_user)
     vote.answer = answer
     if vote.save
-      GameBroadcaster.refresh(@game)
+      GameBroadcaster.progress(@game)
       redirect_to play_game_path(@game), notice: "Голос зараховано.", status: :see_other
     else
       redirect_to play_game_path(@game), alert: vote.errors.full_messages.to_sentence, status: :see_other

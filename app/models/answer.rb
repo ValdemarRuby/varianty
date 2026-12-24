@@ -1,8 +1,8 @@
 class Answer < ApplicationRecord
-  KINDS = %w[player truth host_decoy player_matched].freeze
+  KINDS = %w[player truth host_decoy trap player_matched].freeze
 
   belongs_to :round
-  belongs_to :user, optional: true  # truth/host_decoy have no owning player
+  belongs_to :user, optional: true  # truth/host_decoy/trap have no owning player
 
   has_many :votes, dependent: :destroy
 
@@ -14,6 +14,7 @@ class Answer < ApplicationRecord
   def truth? = kind == "truth"
   def player? = kind == "player"
   def host_decoy? = kind == "host_decoy"
+  def trap? = kind == "trap" # the question's own wrong answer
 
   def vote_count
     votes.count

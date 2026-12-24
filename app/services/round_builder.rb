@@ -1,4 +1,4 @@
-# Starts a new round: picks a question, resets state, sets writing phase.
+# Starts a new round: picks a question, resets state, shows it without a timer.
 class RoundBuilder
   def self.call(game)
     number = game.current_round_number + 1
@@ -8,8 +8,7 @@ class RoundBuilder
     round = game.rounds.create!(
       question: question,
       number: number,
-      phase: "writing",
-      phase_started_at: Time.current
+      phase: "reading"
     )
     game.update!(current_round_number: number, status: "in_progress")
     round

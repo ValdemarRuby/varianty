@@ -1,0 +1,7 @@
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+  <%= link_to "📝 Питання", admin_questions_path, class: "btn #{current_page?(admin_questions_path) ? 'btn-gold' : 'btn-ghost'}", style: "padding:10px 14px;font-size:15px" %>
+  <%= link_to "🎲 Ігри", admin_games_path, class: "btn #{current_page?(admin_games_path) ? 'btn-gold' : 'btn-ghost'}", style: "padding:10px 14px;font-size:15px" %>
+  <span style="margin-left:auto">
+    <%= button_to "Вийти", admin_logout_path, method: :delete, class: "btn btn-ghost", style: "padding:10px 14px;font-size:15px" %>
+  </span>
+</div>

@@ -1,0 +1,48 @@
+<%= render "admin/shared/nav" %>
+<h1>🎲 Ігри</h1>
+<p class="muted">Усього ігор: <%= @games.size %></p>
+
+<% if @games.empty? %>
+  <div class="card center"><p>Ще не створено жодної гри.</p></div>
+<% end %>
+
+<% @games.each do |game| %>
+  <% players = game.game_players.reject { |gp| gp.user_id == game.host_id }.sort_by(&:standing_key) %>
+  <% rounds = game.rounds.sort_by(&:number) %>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px">
+      <strong style="font-size:22px;letter-spacing:2px"><%= game.code %></strong>
+      <%= game_status_pill(game) %>
+      <span class="muted" style="margin-left:auto"><%= game.created_at.strftime("%d.%m.%Y %H:%M") %></span>
+    </div>
+    <p>Ведучий: <strong><%= game.host.name %></strong> · <%= game_category_name(game) %> · Гравців: <%= players.size %> · Раундів: <%= rounds.size %></p>
+
+    <% if players.any? %>
+      <details>
+        <summary>Гравці та бали</summary>
+        <% players.each do |gp| %>
+          <div class="host-row"><strong><%= gp.name %></strong><span class="time"><%= gp.score %> б.</span></div>
+        <% end %>
+      </details>
+    <% end %>
+
+    <% if rounds.any? %>
+      <details style="margin-top:8px">
+        <summary>Питання раундів</summary>
+        <ol>
+          <% rounds.each do |round| %>
+            <li value="<%= round.number %>"><%= round.question.prompt %></li>
+          <% end %>
+        </ol>
+      </details>
+    <% end %>
+
+    <div style="display:flex;align-items:center;margin-top:14px">
+      <%= link_to "Відкрити екран →", screen_game_path(game), target: "_blank", rel: "noopener" %>
+      <span style="margin-left:auto">
+        <%= button_to "🗑 Видалити", admin_game_path(game), method: :delete, class: "btn btn-ghost btn-small",
+              form: { data: { turbo_confirm: "Видалити гру #{game.code}#{' (вона ще триває)' if game.in_progress?} разом із балами та відповідями? Відновити її не можна." } } %>
+      </span>
+    </div>
+  </div>
+<% end %>

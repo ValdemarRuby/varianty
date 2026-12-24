@@ -2,7 +2,10 @@ uk:
   game:
     phases:
       lobby: "Лобі"
+      reading: "Читаємо питання"
       writing: "Пишемо варіанти"
+      collected: "Відповіді зібрано"
       voting: "Голосування"
+      revealing: "Показуємо результати"
       results: "Результати"
       finished: "Гру завершено"

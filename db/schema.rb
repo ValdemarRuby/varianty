@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_16_120008) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_24_150001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -72,9 +72,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120008) do
     t.string "status", default: "lobby", null: false
     t.bigint "host_id", null: false
     t.integer "current_round_number", default: 0, null: false
-    t.integer "answer_seconds", default: 45, null: false
+    t.integer "answer_seconds", default: 30, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "voting_seconds", default: 45, null: false
+    t.string "category"
     t.index ["code"], name: "index_games_on_code", unique: true
     t.index ["host_id"], name: "index_games_on_host_id"
   end
@@ -82,10 +84,12 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120008) do
   create_table "questions", force: :cascade do |t|
     t.text "prompt", null: false
     t.text "correct_answer", null: false
-    t.string "category", default: "general"
+    t.string "category", default: "general", null: false
     t.bigint "game_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "wrong_answer"
+    t.integer "position"
     t.index ["game_id"], name: "index_questions_on_game_id"
   end
 
@@ -93,10 +97,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120008) do
     t.bigint "game_id", null: false
     t.bigint "question_id", null: false
     t.integer "number", null: false
-    t.string "phase", default: "writing", null: false
+    t.string "phase", default: "reading", null: false
     t.datetime "phase_started_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "reveal_step", default: 0, null: false
     t.index ["game_id", "number"], name: "index_rounds_on_game_id_and_number", unique: true
     t.index ["game_id"], name: "index_rounds_on_game_id"
     t.index ["question_id"], name: "index_rounds_on_question_id"
@@ -107,7 +112,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120008) do
     t.string "password_digest", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index "lower((name)::text)", name: "index_users_on_lower_name", unique: true
+    t.string "normalized_name", null: false
+    t.index ["normalized_name"], name: "index_users_on_normalized_name", unique: true
   end
 
   create_table "votes", force: :cascade do |t|

@@ -15,20 +15,20 @@
   </div>
 
 <% elsif round.nil? %>
-  <div class="card center"><p>Готуємося до раунду…</p></div>
+  <div class="card center"><p>Гру розпочато! Зараз буде перше питання.</p></div>
+
+<% elsif round.reading? %>
+  <div class="card">
+    <h3>Раунд <%= round.number %></h3>
+    <p style="font-size:18px"><%= round.question.prompt %></p>
+    <p class="center">🤔 Придумуйте свою брехню.</p>
+    <p class="muted center">Поле для відповіді зʼявиться, коли ведучий запустить час. Буде <%= game.answer_seconds %> секунд.</p>
+  </div>
 
 <% elsif round.writing? %>
   <% mine = round.answers.find_by(user_id: me.id, kind: %w[player player_matched]) %>
-  <div class="card" data-controller="timer"
-       <% if round.ends_at %>data-timer-ends-at-value="<%= (round.ends_at.to_f * 1000).to_i %>" data-timer-total-value="<%= game.answer_seconds %>"<% end %>>
-    <div class="play-timer">
-      <svg width="64" height="64" viewBox="0 0 120 120">
-        <circle class="bg" cx="60" cy="60" r="52"></circle>
-        <circle class="fg" data-timer-target="ring" cx="60" cy="60" r="52"></circle>
-      </svg>
-      <span class="play-timer-num" data-timer-target="seconds"><%= round.seconds_remaining %></span>
-      <span class="muted">секунд залишилось</span>
-    </div>
+  <%= tag.div class: "card", data: timer_data(round, controllers: "timer draft").merge(action: "timer:ended->draft#send") do %>
+    <%= render "play/timer", round: round %>
     <h3>Раунд <%= round.number %></h3>
     <p style="font-size:18px"><%= round.question.prompt %></p>
     <% if mine %>
@@ -38,22 +38,31 @@
       <%= form_with url: submit_answer_game_round_path(game, round), method: :post do |f| %>
         <div class="field">
           <%= label_tag :text, "Придумайте правдоподібну (але вигадану) відповідь:" %>
-          <%= text_area_tag :text, nil, required: true, placeholder: "Ваша версія…", maxlength: 120 %>
+          <%= text_area_tag :text, nil, required: true, placeholder: "Ваша версія…", maxlength: 120, data: { draft_target: "text" } %>
         </div>
         <%= submit_tag "Відправити варіант", class: "btn btn-primary btn-block" %>
       <% end %>
       <p class="muted center" style="margin-top:8px">Що більше людей повірить — то більше балів 😉</p>
     <% end %>
+  <% end %>
+
+<% elsif round.collected? %>
+  <div class="card center">
+    <h3>Відповіді зібрано ✅</h3>
+    <p>Варіанти зʼявляться, коли ведучий запустить голосування.</p>
   </div>
 
 <% elsif round.voting? %>
   <% my_vote = round.votes.find_by(user_id: me.id) %>
-  <div class="card">
+  <%= tag.div class: "card", data: timer_data(round) do %>
+    <%= render "play/timer", round: round if round.voting_open? %>
     <h3>Голосування</h3>
     <p style="font-size:17px"><%= round.question.prompt %></p>
     <% if my_vote %>
       <p class="center">✅ Ви проголосували за варіант №<%= my_vote.answer.position %>.</p>
       <p class="muted center">Чекаємо на інших…</p>
+    <% elsif !round.voting_open? %>
+      <p class="center">⏰ Час на голосування вийшов.</p>
     <% else %>
       <p class="muted">Оберіть правильну, на вашу думку, відповідь (не свою):</p>
       <% round.voting_options.each do |opt| %>
@@ -66,6 +75,12 @@
         <% end %>
       <% end %>
     <% end %>
+  <% end %>
+
+<% elsif round.revealing? %>
+  <div class="card center">
+    <h3>Дізнаємося правду…</h3>
+    <p>Дивіться на великий екран 📺</p>
   </div>
 
 <% elsif round.results? %>

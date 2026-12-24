@@ -12,7 +12,7 @@ module Admin
         redirect_to admin_questions_path, notice: "Вітаємо в адмінці!", status: :see_other
       else
         flash.now[:alert] = "Невірний пароль адміністратора."
-        render :new, status: :unprocessable_entity
+        render :new, status: :unprocessable_content
       end
     end
 

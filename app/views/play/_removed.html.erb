@@ -1,0 +1,10 @@
+<div class="card center">
+  <h2>Ведучий прибрав вас із гри</h2>
+  <% if game.lobby? %>
+    <p>Можна приєднатися ще раз, з іншим імʼям або новим селфі.</p>
+    <p class="muted">Щоб змінити лише фото, введіть те саме імʼя й пароль.</p>
+    <%= link_to "Приєднатися знову", join_path(game.code), class: "btn btn-primary btn-block", data: { turbo_frame: "_top" } %>
+  <% else %>
+    <p class="muted">Гра вже триває, тому приєднатися знову не вийде.</p>
+  <% end %>
+</div>

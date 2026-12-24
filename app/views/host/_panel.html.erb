@@ -6,6 +6,7 @@
     <% if game.lobby? %><span class="pill writing">Лобі</span>
     <% elsif game.finished? %><span class="pill results">Завершено</span>
     <% elsif round %><span class="pill <%= round.phase %>"><%= t("game.phases.#{round.phase}") %></span> · Раунд <%= round.number %>
+    <% else %><span class="pill voting">Гру розпочато</span>
     <% end %>
     <span style="margin-left:auto" class="muted"><%= players.count %>/<%= Game::MAX_PLAYERS %> гравців</span>
   </div>
@@ -14,27 +15,60 @@
 <%# ---- Controls per state ---- %>
 <div class="controls">
   <% if game.lobby? %>
-    <p class="muted center">Дочекайтеся, поки гравці приєднаються (скануючи QR на екрані), і почніть.</p>
-    <%= button_to "▶ Почати раунд", start_round_game_path(game), method: :post, class: "btn btn-primary btn-block", disabled: players.empty? %>
+    <p class="muted center">Дочекайтеся, поки гравці приєднаються (скануючи QR на екрані), і почніть гру.</p>
+    <%= button_to "▶ Почати гру", start_game_game_path(game), method: :post, class: "btn btn-primary btn-block", disabled: players.empty? %>
 
-  <% elsif round&.writing? %>
-    <%= form_with url: add_decoy_game_path(game), method: :post do |f| %>
-      <div class="field">
-        <%= label_tag :text, "Ваша брехня-підступ (необовʼязково)" %>
-        <%= text_field_tag :text, nil, placeholder: "хибний, але правдоподібний варіант" %>
-      </div>
-      <%= submit_tag "Додати мою брехню", class: "btn btn-gold btn-block" %>
-    <% end %>
-    <%= button_to "⏭ Перейти до голосування", to_voting_game_path(game), method: :post, class: "btn btn-primary btn-block" %>
-
-  <% elsif round&.voting? %>
-    <%= button_to "👁 Показати результати й нарахувати бали", reveal_game_path(game), method: :post, class: "btn btn-primary btn-block" %>
-
-  <% elsif round&.results? %>
-    <%= button_to "▶ Наступний раунд", next_round_game_path(game), method: :post, class: "btn btn-primary btn-block" %>
-    <%= button_to "🏁 Завершити гру", finish_game_path(game), method: :post, class: "btn btn-ghost btn-block" %>
   <% elsif game.finished? %>
     <p class="center">Гру завершено. <a href="<%= screen_game_path(game) %>" target="_blank">Підсумки на екрані →</a></p>
+
+  <% elsif round.nil? %>
+    <p class="muted center">Гру розпочато: на екрані список учасників. Нові гравці вже не приєднаються.</p>
+    <% left = Question.available_for(game).count %>
+    <% if left.zero? %>
+      <p class="center">⚠️ У категорії «<%= game_category_name(game) %>» немає питань. Додайте їх в адмінці й оновіть сторінку.</p>
+    <% end %>
+    <%= button_to "▶ Показати перше питання", next_round_game_path(game), method: :post, class: "btn btn-primary btn-block", disabled: left.zero? %>
+
+  <% elsif round.reading? %>
+    <p class="muted center">Питання вже на екрані. Прочитайте його вголос, а потім дайте гравцям час на брехню.</p>
+    <%= button_to "⏱ Запустити час (#{game.answer_seconds} с)", start_timer_game_path(game), method: :post, class: "btn btn-primary btn-block" %>
+    <%= render "host/decoy_form", game: game %>
+
+  <% elsif round.writing? %>
+    <%= tag.div data: timer_data(round) do %><%= render "play/timer", round: round %><% end %>
+    <p class="muted center">Збір закінчиться сам, коли вийде час або відповідять усі. Голосування запустите ви.</p>
+    <%= render "host/decoy_form", game: game %>
+    <%= button_to "⏭ Не чекати, завершити збір відповідей", to_voting_game_path(game), method: :post, class: "btn btn-primary btn-block" %>
+
+  <% elsif round.collected? %>
+    <p class="muted center">Відповіді зібрано. Варіанти поки приховані й зʼявляться на екрані, коли запустите голосування.</p>
+    <%= button_to "🗳 Запустити голосування (#{game.voting_seconds} с)", start_voting_game_path(game), method: :post, class: "btn btn-primary btn-block" %>
+
+  <% elsif round.voting? %>
+    <% ready = round.voting_finished? %>
+    <% if round.everyone_voted? %>
+      <p class="center">✅ Усі проголосували.</p>
+    <% elsif ready %>
+      <p class="center">⏰ Час на голосування вийшов.</p>
+    <% else %>
+      <%= tag.div data: timer_data(round) do %><%= render "play/timer", round: round %><% end %>
+      <p class="muted center">Результати можна буде показати, коли всі проголосують або вийде час.</p>
+    <% end %>
+    <%= button_to "👁 Показати результати", reveal_game_path(game), method: :post, params: { token: round.reveal_token },
+          class: "btn btn-primary btn-block", disabled: !ready %>
+
+  <% elsif round.revealing? %>
+    <% steps = round.reveal_steps %>
+    <% upcoming = steps[round.reveal_step + 1] %>
+    <p class="muted center">Крок <%= round.reveal_step + 1 %> з <%= steps.size %>. На екрані: «<%= round.reveal_answer.text %>»</p>
+    <% label = upcoming.nil? ? "🏆 Нарахувати бали й показати таблицю" : upcoming.truth? ? "✨ Далі: правильна відповідь" : upcoming.player? ? "▶ Далі: відповідь гравця #{upcoming.user.name}" : "▶ Далі: брехня ведучого" %>
+    <%= button_to label, reveal_game_path(game), method: :post, params: { token: round.reveal_token }, class: "btn btn-primary btn-block" %>
+
+  <% elsif round&.results? %>
+    <% left = Question.available_for(game).count %>
+    <p class="muted center"><%= left.zero? ? "Питання в категорії «#{game_category_name(game)}» закінчилися." : "Залишилося питань: #{left}" %></p>
+    <%= button_to "▶ Наступний раунд", next_round_game_path(game), method: :post, class: "btn btn-primary btn-block", disabled: left.zero? %>
+    <%= button_to "🏁 Завершити гру", finish_game_path(game), method: :post, class: "btn btn-ghost btn-block" %>
   <% end %>
 </div>
 
@@ -44,29 +78,13 @@
     <h3>Питання (Раунд <%= round.number %>)</h3>
     <p style="font-size:18px"><%= round.question.prompt %></p>
     <p><strong>✓ Правильна відповідь:</strong> <span style="color:var(--gold-2)"><%= round.question.correct_answer %></span></p>
+    <% if round.question.wrong_answer.present? %>
+      <p><strong>✗ Неправильна (−1):</strong> <%= round.question.wrong_answer %></p>
+    <% end %>
   </div>
 
-  <div class="card">
-    <h3>Хто відповів <span class="muted">(<%= round.submitted_user_ids.size %>/<%= players.count %>)</span></h3>
-    <% submitted = round.submitted_user_ids %>
-    <% players.each do |gp| %>
-      <div class="host-row">
-        <%= player_avatar(gp.user, size: 40, answered: submitted.include?(gp.user_id)) %>
-        <div>
-          <strong><%= gp.name %></strong>
-          <% ans = round.answers.find_by(user_id: gp.user_id, kind: %w[player player_matched host_decoy]) %>
-          <% if round.results? || round.voting? %>
-            <% if ans %><div class="muted">«<%= ans.text %>»<% if ans.matched_truth %> — 🎯 збіг з правдою!<% end %></div><% end %>
-          <% end %>
-        </div>
-        <span class="time">
-          <% if submitted.include?(gp.user_id) %>
-            <% a = round.answers.find_by(user_id: gp.user_id) %>
-            <%= a&.submitted_ms ? "#{(a.submitted_ms/1000.0).round(1)} с" : "✓" %>
-          <% else %>⏳<% end %>
-        </span>
-      </div>
-    <% end %>
+  <div id="host_answers">
+    <%= render "host/answers", game: game, round: round, players: players %>
   </div>
 
   <% if round.answers.exists?(kind: "host_decoy") %>
@@ -74,14 +92,20 @@
   <% end %>
 <% end %>
 
-<%# ---- Scores ---- %>
+<%# ---- Players, scores, removal ---- %>
 <div class="card">
-  <h3>🏆 Бали</h3>
-  <% game.leaderboard.reject { |gp| gp.user_id == game.host_id }.each_with_index do |gp, i| %>
-    <div class="host-row">
-      <div class="rank" style="width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800"><%= i+1 %></div>
+  <h3>👥 Гравці та бали</h3>
+  <% if players.empty? %><p class="muted">Ще ніхто не приєднався.</p><% end %>
+  <% players.sort_by(&:standing_key).each do |gp| %>
+    <div class="host-row player-row">
+      <%= player_avatar(gp.user, size: 40) %>
       <strong><%= gp.name %></strong>
       <span class="time"><%= gp.score %> б.</span>
+      <% unless game.finished? %>
+        <% question = game.lobby? ? "Видалити гравця #{gp.name}? Він зможе приєднатися знову." : "Видалити гравця #{gp.name}? Гра вже триває, повернутися він не зможе." %>
+        <%= button_to "Видалити", game_player_path(game, gp), method: :delete,
+              class: "btn btn-ghost btn-small", form: { data: { turbo_confirm: question } } %>
+      <% end %>
     </div>
   <% end %>
 </div>

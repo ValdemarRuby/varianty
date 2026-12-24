@@ -1,0 +1,7 @@
+<%= form_with url: add_decoy_game_path(game), method: :post do |f| %>
+  <div class="field">
+    <%= label_tag :text, "Ваша брехня-підступ (необовʼязково)" %>
+    <%= text_field_tag :text, nil, placeholder: "хибний, але правдоподібний варіант" %>
+  </div>
+  <%= submit_tag "Додати мою брехню", class: "btn btn-gold btn-block" %>
+<% end %>

@@ -1,6 +1,15 @@
-<% submitted = round ? round.submitted_user_ids : [] %>
-<div class="players-grid">
-  <% game.game_players.includes(:user).where.not(user_id: game.host_id).each do |gp| %>
-    <%= player_avatar(gp.user, size: 88, answered: submitted.include?(gp.user_id)) %>
+<%# Everyone in the round. While writing or voting is open, those we are waiting
+    for pulse; an answer or a vote turns the circle green and adds a check mark. %>
+<% done = round.voting? ? round.votes : round.player_answers %>
+<% done_ids = done.order(:id).pluck(:user_id) %>
+<% open = round.writing? || round.voting_open? %>
+<div class="players-grid round-players <%= 'compact' if round.voting? %>">
+  <% game.game_players.includes(:user).where.not(user_id: game.host_id).order(:id).each_with_index do |gp, i| %>
+    <% answered = done_ids.include?(gp.user_id) %>
+    <% state = answered ? ("just-answered" if gp.user_id == done_ids.last) : ("waiting" if open) %>
+    <%# The delay follows the clock, so the pulse goes on smoothly when the screen is redrawn. %>
+    <div class="<%= state %>" style="--pulse-delay:-<%= ((Time.current.to_f + i * 0.7) % 2.4).round(2) %>s">
+      <%= player_avatar(gp.user, size: 88, answered: answered) %>
+    </div>
   <% end %>
 </div>

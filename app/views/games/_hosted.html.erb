@@ -1,0 +1,19 @@
+<div class="card">
+  <h3>🎲 Мої ігри</h3>
+  <% games.each do |game| %>
+    <div class="host-row">
+      <div>
+        <strong style="letter-spacing:2px"><%= game.code %></strong> <%= game_status_pill(game) %>
+        <div class="muted" style="font-size:14px;margin-top:4px">
+          <%= game.created_at.strftime("%d.%m.%Y %H:%M") %> · <%= game_category_name(game) %> · гравців: <%= game.game_players.count { |gp| gp.user_id != game.host_id } %>
+        </div>
+      </div>
+      <%= link_to "Відкрити", host_game_path(game), class: "btn btn-gold btn-small", style: "margin-left:auto" %>
+      <% if game.finished? %>
+        <%= button_to "🗑", game_path(game), method: :delete, class: "btn btn-ghost btn-small",
+              title: "Видалити гру", "aria-label": "Видалити гру #{game.code}",
+              form: { data: { turbo_confirm: "Видалити гру #{game.code} разом із балами та відповідями? Відновити її не можна." } } %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

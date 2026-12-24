@@ -1,4 +1,8 @@
 class SessionsController < ApplicationController
+  # Formats every browser can show. HEIC is left out on purpose: Chrome can't
+  # display it, and iPhones convert to JPEG when HEIC isn't accepted.
+  SELFIE_TYPES = %w[image/jpeg image/png image/webp].freeze
+
   # Generic login (name + password), used outside the QR flow.
   def new
   end
@@ -7,10 +11,11 @@ class SessionsController < ApplicationController
     user = authenticate_or_register(params[:name], params[:password])
     if user
       log_in(user)
+      session[:host_id] = user.id
       redirect_to after_login_path, notice: "Вітаємо, #{user.name}!", status: :see_other
     else
       flash.now[:alert] = "Невірне імʼя або пароль."
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -29,24 +34,29 @@ class SessionsController < ApplicationController
   def join_create
     @game = Game.find_by!(code: params[:code].to_s.upcase)
 
+    if params[:selfie].present? && !SELFIE_TYPES.include?(params[:selfie].content_type)
+      flash.now[:alert] = "Цей формат фото не підтримується. Виберіть JPG або PNG."
+      return render :join, status: :unprocessable_content
+    end
+
     user = authenticate_or_register(params[:name], params[:password])
     unless user
       flash.now[:alert] = "Таке імʼя вже зайняте з іншим паролем. Спробуйте інше імʼя або правильний пароль."
-      return render :join, status: :unprocessable_entity
+      return render :join, status: :unprocessable_content
     end
 
     attach_selfie(user)
 
     unless user.selfie.attached?
       flash.now[:alert] = "Додайте селфі, щоб приєднатися."
-      log_out
-      return render :join, status: :unprocessable_entity
+      return render :join, status: :unprocessable_content
     end
 
     log_in(user)
 
     gp = @game.join!(user)
     if gp
+      GameBroadcaster.player_joined(@game, user) if gp.previously_new_record?
       redirect_to play_game_path(@game), status: :see_other
     else
       redirect_to join_path(@game.code), alert: "Долучитися не вдалося: гру вже почато або досягнуто 12 гравців.", status: :see_other
@@ -62,7 +72,8 @@ class SessionsController < ApplicationController
     if existing
       existing.authenticate(password) || nil
     else
-      User.create(name: name, password: password)
+      user = User.create(name: name, password: password)
+      user.persisted? ? user : nil
     end
   end
 

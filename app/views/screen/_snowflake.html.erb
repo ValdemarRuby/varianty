@@ -1,0 +1,15 @@
+<%# A new player's avatar falling as a snowflake; removed when it lands.
+    Falls left or right of the QR code, so it never blocks scanning. %>
+<div class="flake" id="flake_<%= user.id %>" data-controller="flake" data-action="animationend->flake#landed"
+     style="--x:<%= [rand(3..20), rand(68..86)].sample %>">
+  <div class="flake-sway">
+    <svg class="flake-arms" viewBox="-50 -50 100 100">
+      <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round">
+        <% 6.times do |i| %>
+          <path transform="rotate(<%= i * 60 %>)" d="M0 -26 V-47 M0 -34 L-8 -42 M0 -34 L8 -42"/>
+        <% end %>
+      </g>
+    </svg>
+    <%= player_avatar(user, size: 72) %>
+  </div>
+</div>

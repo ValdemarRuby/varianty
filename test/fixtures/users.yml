@@ -1,0 +1,1 @@
+# Users are created in test setup via the model (real bcrypt digest).

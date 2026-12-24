@@ -11,14 +11,16 @@
 
   <% if local_assigns[:with_selfie] %>
     <div class="selfie-box" data-controller="selfie">
-      <img data-selfie-target="preview" class="selfie-preview hidden" alt="прев'ю">
+      <video data-selfie-target="video" class="selfie-preview selfie-video hidden" playsinline muted></video>
+      <img data-selfie-target="preview" class="selfie-preview hidden" alt="Ваше селфі">
       <div data-selfie-target="placeholder" class="selfie-placeholder">📷</div>
-      <%= file_field_tag :selfie, accept: "image/*", capture: "user",
+      <%= file_field_tag :selfie, accept: SessionsController::SELFIE_TYPES.join(","),
             data: { selfie_target: "input", action: "change->selfie#changed" },
-            style: "display:none", required: true %>
-      <div style="margin-top:12px">
-        <button type="button" class="btn btn-gold" data-action="selfie#choose">Зробити / вибрати селфі</button>
-      </div>
+            style: "display:none" %>
+      <p data-selfie-target="message" class="selfie-message" role="status"></p>
+      <button type="button" class="btn btn-gold" data-selfie-target="start" data-action="selfie#start">📷 Зробити селфі</button>
+      <button type="button" class="btn btn-gold hidden" data-selfie-target="shoot" data-action="selfie#shoot">📸 Сфотографувати</button>
+      <div><button type="button" class="selfie-gallery" data-action="selfie#gallery">або вибрати фото з галереї</button></div>
     </div>
   <% end %>
 

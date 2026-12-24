@@ -1,0 +1,13 @@
+octopus:
+  prompt: "Скільки сердець у восьминога?"
+  correct_answer: "Три"
+  wrong_answer: "Два"
+  category: "general"
+  game_id: null
+
+christmas_dish:
+  prompt: "Головна різдвяна страва з пшениці, маку та меду?"
+  correct_answer: "Кутя"
+  wrong_answer: "Узвар"
+  category: "christmas"
+  game_id: null

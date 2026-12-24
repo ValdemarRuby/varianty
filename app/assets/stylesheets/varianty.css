@@ -27,7 +27,7 @@ a{color:var(--gold-2)}
 /* Forms */
 .field{margin:14px 0}
 label{display:block;margin-bottom:6px;font-weight:600;opacity:.9}
-input[type=text],input[type=password],textarea{
+input[type=text],input[type=password],input[type=number],textarea,select{
   width:100%;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);
   background:rgba(255,255,255,.95);color:var(--ink);font-size:17px}
 textarea{min-height:90px;resize:vertical}
@@ -45,7 +45,7 @@ textarea{min-height:90px;resize:vertical}
 .avatar{position:relative;width:var(--sz,72px);text-align:center}
 .avatar-img,.avatar-initial{width:var(--sz,72px);height:var(--sz,72px);border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:calc(var(--sz,72px)*.42);font-weight:800;color:#fff;border:3px solid rgba(255,255,255,.3);margin:0 auto}
 .avatar.answered .avatar-img,.avatar.answered .avatar-initial{border-color:var(--ok);box-shadow:0 0 0 3px rgba(46,204,113,.4)}
-.avatar-check{position:absolute;top:-4px;right:calc(50% - var(--sz,72px)/2 - 4px);width:28px;height:28px;background:var(--ok);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;border:2px solid #fff;animation:pop .3s ease}
+.avatar-check{position:absolute;top:-4px;right:calc(50% - var(--sz,72px)/2 - 4px);width:28px;height:28px;background:var(--ok);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;border:2px solid #fff}
 .avatar-name{margin-top:6px;font-size:14px;font-weight:600;max-width:var(--sz,72px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto;margin-right:auto}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
 
@@ -70,6 +70,7 @@ textarea{min-height:90px;resize:vertical}
 .option .num{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:var(--gold);color:var(--ink);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:22px}
 .option.truth{border-color:var(--ok);background:rgba(46,204,113,.18)}
 .option.host_decoy{border-color:var(--red)}
+.option.trap{border-color:#e67e22}
 .option .tag{margin-left:auto;font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px}
 .option.truth .tag{background:var(--ok);color:#06351c}
 .option .votes{margin-left:auto;font-weight:700;opacity:.9}
@@ -118,8 +119,8 @@ textarea{min-height:90px;resize:vertical}
 .opt-btn{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:10px 0}
 .opt-btn .num{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--ink);font-weight:900;display:flex;align-items:center;justify-content:center}
 .selfie-box{text-align:center;margin:16px 0}
-.selfie-preview{width:160px;height:160px;border-radius:50%;object-fit:cover;border:4px solid var(--gold);margin:0 auto}
-.selfie-placeholder{width:160px;height:160px;border-radius:50%;border:4px dashed rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:48px}
+.selfie-preview{display:block;width:220px;height:220px;border-radius:50%;object-fit:cover;border:4px solid var(--gold);margin:0 auto}
+.selfie-placeholder{width:220px;height:220px;border-radius:50%;border:4px dashed rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:48px}
 
 /* Player compact timer (writing phase) */
 .play-timer{display:flex;align-items:center;gap:10px;margin-bottom:12px}
@@ -127,3 +128,157 @@ textarea{min-height:90px;resize:vertical}
 .play-timer .bg{fill:none;stroke:rgba(255,255,255,.15);stroke-width:12}
 .play-timer .fg{fill:none;stroke:var(--ok);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset .2s linear,stroke .3s}
 .play-timer-num{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;min-width:1.6em;text-align:center}
+
+/* ===== Projector screen: sized for a 3:2 image (1.5 x 1 m) =====
+   --u is 1% of the picture height (about 1 cm on a 1 m tall image),
+   smaller when the window is narrower than 3:2, so everything always fits. */
+.screen-body,.screen-body .stage{--u:calc(min(1vh,.6667vw)*var(--fit,1));height:100vh}
+.screen-body .stage{justify-content:safe center;min-height:0;padding:calc(var(--u)*4) calc(var(--u)*5) calc(var(--u)*3)}
+.screen-body .stage h1{font-size:calc(var(--u)*7);margin:calc(var(--u)*1) 0;line-height:1.1}
+.screen-body .stage p{font-size:calc(var(--u)*3.2);margin:calc(var(--u)*1) 0}
+.screen-body .pill{font-size:calc(var(--u)*2.6);padding:calc(var(--u)*.6) calc(var(--u)*2)}
+.screen-body .question-big{font-size:calc(var(--u)*5.2);max-width:calc(var(--u)*125);margin:calc(var(--u)*1.5) auto}
+.screen-body .timer,.screen-body .timer svg{width:calc(var(--u)*20);height:calc(var(--u)*20)}
+.screen-body .timer{margin:calc(var(--u)*1.5) auto}
+.screen-body .timer .num{font-size:calc(var(--u)*8)}
+.screen-body .lights{height:calc(var(--u)*1.4)}
+
+.screen-body .players-grid{gap:calc(var(--u)*1.4);margin:calc(var(--u)*1.5) 0 0}
+.screen-body .players-grid .avatar{--sz:calc(var(--u)*9) !important}
+.screen-body .avatar-img,.screen-body .avatar-initial{border-width:calc(var(--u)*.4)}
+.screen-body .avatar-name{font-size:calc(var(--u)*1.8);max-width:none;width:calc(var(--sz) + var(--u)*1.4);margin:calc(var(--u)*.5) calc(var(--u)*-.7) 0;text-shadow:0 1px 4px #000}
+.screen-body .avatar-check{width:calc(var(--u)*3.6);height:calc(var(--u)*3.6);font-size:calc(var(--u)*2.4);top:calc(var(--u)*-.8);right:calc(var(--u)*-.8)}
+
+.screen-body .options{width:100%;max-width:calc(var(--u)*110);gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*1.5)}
+.screen-body .options.two-col{grid-template-columns:1fr 1fr;max-width:calc(var(--u)*140)}
+.screen-body .option{font-size:calc(var(--u)*2.8);line-height:1.15;padding:calc(var(--u)*1) calc(var(--u)*1.4);gap:calc(var(--u)*1.2);border-radius:calc(var(--u)*1.6);background:rgba(16,58,39,.88)}
+.screen-body .option.truth{background:rgba(28,115,66,.94)}
+.screen-body .option .num{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);font-size:calc(var(--u)*2.6)}
+.screen-body .option .txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.screen-body .option .tag{margin-left:0;font-size:calc(var(--u)*1.7);white-space:nowrap}
+.screen-body .option .votes{margin-left:0;white-space:nowrap}
+
+.screen-body .board{width:100%;max-width:calc(var(--u)*140);margin:calc(var(--u)*1.5) auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.2)}
+.screen-body .board h2{grid-column:1/-1;font-size:calc(var(--u)*4);margin:0}
+.screen-body .board .row{margin:0;padding:calc(var(--u)*1) calc(var(--u)*1.4);gap:calc(var(--u)*1.2);font-size:calc(var(--u)*2.8);background:rgba(16,58,39,.88);border-radius:calc(var(--u)*1.6)}
+.screen-body .board .rank{flex:0 0 auto;width:calc(var(--u)*4);height:calc(var(--u)*4)}
+.screen-body .board .avatar{--sz:calc(var(--u)*6) !important;display:flex;align-items:center;gap:calc(var(--u)*1);width:auto;min-width:0;flex:1}
+.screen-body .board .avatar-img,.screen-body .board .avatar-initial{flex:0 0 auto;margin:0}
+.screen-body .board .avatar-name{width:auto;margin:0;text-align:left;font-size:calc(var(--u)*2.5)}
+.screen-body .board .pts{white-space:nowrap}
+.screen-body .board.compact{grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.8)}
+.screen-body .board.compact .row{padding:calc(var(--u)*.6) calc(var(--u)*1);font-size:calc(var(--u)*2.3);gap:calc(var(--u)*.8)}
+.screen-body .board.compact .rank{width:calc(var(--u)*3);height:calc(var(--u)*3)}
+.screen-body .board.compact .avatar{--sz:calc(var(--u)*4) !important}
+.screen-body .board.compact .avatar-name{font-size:calc(var(--u)*2)}
+.screen-body .stage .winner{font-size:calc(var(--u)*5)}
+
+/* Lobby */
+.lobby{display:flex;flex-direction:column;align-items:center;width:100%}
+.screen-body .lobby h1{font-size:calc(var(--u)*9);margin:0}
+.screen-body .lobby .lobby-hint{font-size:calc(var(--u)*3.6)}
+.screen-body .qr-wrap{padding:calc(var(--u)*3);border-radius:calc(var(--u)*2.5)}
+.screen-body .qr-wrap svg{width:calc(var(--u)*36);height:calc(var(--u)*36)}
+.screen-body .code-badge{font-size:calc(var(--u)*6);letter-spacing:calc(var(--u)*.8);margin:calc(var(--u)*1) 0 0}
+.screen-body .lobby .lobby-count{font-size:calc(var(--u)*2.8);margin:calc(var(--u)*.5) 0}
+.lobby .players-grid{min-height:calc(var(--u)*13)}
+
+/* Trees: bright in the lobby, dimmed behind the questions */
+.trees{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;transition:opacity 1s}
+.screen-body:has(.lobby) .trees{opacity:1}
+.tree{position:absolute;bottom:calc(var(--u)*-2);aspect-ratio:2/3}
+.tree-l1,.tree-r1{height:calc(var(--u)*72)}
+.tree-l2,.tree-r2{height:calc(var(--u)*46);opacity:.75}
+.tree-l1{left:calc(var(--u)*-6)} .tree-r1{right:calc(var(--u)*-6)}
+.tree-l2{left:calc(var(--u)*24);bottom:calc(var(--u)*4)} .tree-r2{right:calc(var(--u)*24);bottom:calc(var(--u)*4)}
+.bulbs-a{animation:bulbs 2s ease-in-out infinite alternate}
+.bulbs-b{animation:bulbs 2s ease-in-out -2s infinite alternate}
+@keyframes bulbs{from{opacity:1}to{opacity:.35}}
+
+/* A new player falls as a snowflake, then appears in the row */
+.flakes{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.flake{position:absolute;top:0;left:calc(var(--x)*1vw);animation:flake-fall 7s linear forwards}
+.flake-sway{position:relative;width:calc(var(--u)*15);height:calc(var(--u)*15);display:flex;align-items:center;justify-content:center;animation:flake-sway 1.75s ease-in-out infinite alternate}
+.flake-arms{position:absolute;inset:0;filter:drop-shadow(0 0 calc(var(--u)*.8) rgba(255,255,255,.8));animation:flake-spin 9s linear infinite}
+.flake .avatar{--sz:calc(var(--u)*7.5) !important}
+.flake .avatar-img,.flake .avatar-initial{border-color:#fff}
+.flake .avatar-name{display:none}
+@keyframes flake-fall{0%{transform:translateY(calc(var(--u)*-16))}92%{opacity:1}100%{transform:translateY(calc(100vh - var(--u)*17));opacity:0}}
+@keyframes flake-sway{from{transform:translateX(calc(var(--u)*-3))}to{transform:translateX(calc(var(--u)*3))}}
+@keyframes flake-spin{to{transform:rotate(360deg)}}
+.arriving{animation:arrive .6s ease-out 6.6s both}
+@keyframes arrive{0%{opacity:0;transform:scale(0)}70%{opacity:1;transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+
+/* Portrait screens: tablets, phones, rotated displays */
+@media (max-aspect-ratio:1/1){
+  .screen-body,.screen-body .stage{--u:min(1.15vw,.85vh);height:auto;min-height:100vh}
+  .screen-body{overflow:hidden auto}
+  .screen-body .options,.screen-body .options.two-col{grid-template-columns:1fr;max-width:none}
+  .screen-body .option{font-size:calc(var(--u)*3.6)}
+  .screen-body .board,.screen-body .board.compact{grid-template-columns:repeat(2,1fr);max-width:none}
+  .screen-body .players-grid .avatar{--sz:calc(var(--u)*11) !important}
+  .screen-body .players-grid .avatar-name{font-size:calc(var(--u)*2.3)}
+  .screen-body .stage p,.screen-body .lobby .lobby-count{font-size:calc(var(--u)*4)}
+  .tree-l1,.tree-r1{height:calc(var(--u)*56)}
+  .tree-l2{left:calc(var(--u)*14)} .tree-r2{right:calc(var(--u)*14)}
+}
+
+/* Host: player list */
+.player-row .avatar-name{display:none}
+.player-row strong{min-width:0;overflow-wrap:anywhere}
+.player-row .time{white-space:nowrap}
+.btn-small{padding:8px 12px;font-size:14px;border-radius:10px}
+
+/* Reading phase, and the smaller timer beside the voting hint */
+.pill.reading{background:#e8c468;color:#3d2c00}
+.screen-body .stage .reading-question{font-size:calc(var(--u)*7.5)}
+.vote-head{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2)}
+.screen-body .vote-head .timer,.screen-body .vote-head .timer svg{width:calc(var(--u)*11);height:calc(var(--u)*11)}
+.screen-body .vote-head .timer{flex:0 0 auto;margin:0}
+.screen-body .vote-head .timer .num{font-size:calc(var(--u)*4.6)}
+
+/* Step-by-step results */
+.pill.revealing{background:var(--ok);color:#06351c}
+.reveal{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.5);width:100%;max-width:calc(var(--u)*110);
+  padding:calc(var(--u)*3) calc(var(--u)*4);margin-top:calc(var(--u)*2);border-radius:calc(var(--u)*3);
+  border:calc(var(--u)*.4) solid var(--gold);background:rgba(16,58,39,.92);animation:reveal-in .5s ease-out both}
+.reveal.wrong{border-color:var(--bad);background:rgba(84,26,24,.94)}
+.reveal.truth{border-color:var(--ok);background:rgba(24,108,62,.95)}
+.reveal-label{font-size:calc(var(--u)*3);font-weight:700;opacity:.85}
+.reveal-text{font-size:calc(var(--u)*6);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.screen-body .stage .reveal-hint{font-size:calc(var(--u)*3.6);margin:calc(var(--u)*2) 0 0}
+.reveal-people{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*2.4)}
+.voters{margin-top:calc(var(--u)*2)}
+.reveal-person{position:relative}
+.screen-body .reveal-people.few .avatar{--sz:calc(var(--u)*15) !important}
+.screen-body .reveal-people.many .avatar{--sz:calc(var(--u)*9.5) !important}
+.screen-body .reveal-people .avatar-name{font-size:calc(var(--u)*2.6)}
+.screen-body .reveal-people.many .avatar-name{font-size:calc(var(--u)*1.9)}
+.points{position:absolute;top:calc(var(--u)*-1);right:calc(var(--u)*-1.6);padding:calc(var(--u)*.3) calc(var(--u)*1.1);
+  border-radius:99px;border:calc(var(--u)*.3) solid #fff;font-size:calc(var(--u)*2.8);font-weight:900}
+.points.plus{background:var(--ok);color:#06351c}
+.points.minus{background:var(--bad);color:#fff}
+.voters .reveal-person{animation:arrive .5s ease-out calc(.7s + var(--i)*.35s) both}
+@keyframes reveal-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.many .points{font-size:calc(var(--u)*2);top:calc(var(--u)*-1.6);right:calc(var(--u)*-1.4);padding:calc(var(--u)*.1) calc(var(--u)*.7)}
+
+/* Admin: order number next to a question */
+input.order-input[type=number]{width:76px;padding:8px 10px;font-size:16px;text-align:center}
+
+/* Selfie camera (the live picture is mirrored, like in a phone's camera app) */
+.selfie-video{transform:scaleX(-1);background:#000}
+.selfie-message{min-height:1.4em;margin:10px 0;font-weight:600;color:#ffd257}
+.selfie-gallery{margin-top:12px;padding:8px;border:0;background:none;color:var(--gold-2);font-size:15px;text-decoration:underline;cursor:pointer}
+
+/* Writing phase: who we are still waiting for */
+.just-answered .avatar-check{animation:pop .4s ease}
+.screen-body .round-players{gap:calc(var(--u)*2.4)}
+.screen-body .round-players .avatar-name{margin-top:calc(var(--u)*1.5)}
+.waiting .avatar-img,.waiting .avatar-initial{border-color:var(--gold);animation:waiting 2.4s ease-in-out var(--pulse-delay) infinite}
+@keyframes waiting{0%,50%,100%{transform:scale(1)}25%{transform:scale(1.25)}75%{transform:scale(.75)}}
+
+/* Voting phase: the same row, smaller, below the options */
+.screen-body .round-players.compact{gap:calc(var(--u)*3.6);margin-top:calc(var(--u)*2.4)}
+.screen-body .round-players.compact .avatar{--sz:calc(var(--u)*6.5) !important}
+.screen-body .round-players.compact .avatar-name{margin-top:calc(var(--u)*1.1);font-size:calc(var(--u)*1.7);width:calc(var(--sz) + var(--u)*3.5);margin-left:calc(var(--u)*-1.75);margin-right:calc(var(--u)*-1.75)}
+.screen-body .round-players.compact .avatar-check{width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);font-size:calc(var(--u)*1.8)}

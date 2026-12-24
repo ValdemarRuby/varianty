@@ -1,14 +1,15 @@
-# Computes scoring for a round at reveal time, per "Варіанти" rules:
+# Computes scoring at the end of the reveal, per "Варіанти" rules:
 #  +2  to each player who voted for the TRUTH
 #  +1  to a bluff's author for EACH vote their bluff received
-#  -1  to each player who voted for the HOST's decoy (host_decoy)
+#  -1  to each player who voted for a wrong answer: the host's decoy (host_decoy)
+#      or the question's own one (trap)
 #  (truth-match bonus is handled earlier in VotingPreparer)
 #
 # Returns an array of per-answer result hashes for display.
 class ScoreCalculator
   TRUTH_POINTS       = 2
   BLUFF_VOTE_POINTS  = 1
-  HOST_DECOY_PENALTY = -1
+  WRONG_PENALTY      = -1
 
   def self.call(round)
     new(round).call
@@ -20,10 +21,12 @@ class ScoreCalculator
   end
 
   def call
-    ActiveRecord::Base.transaction do
+    @round.with_lock do
+      next unless @round.voting? || @round.revealing? # a double click must not count points twice
+
       score_truth_guessers!
       score_bluff_authors!
-      penalize_host_decoy_believers!
+      penalize_wrong_answers!
       @round.update!(phase: "results")
     end
     results_breakdown
@@ -52,13 +55,8 @@ class ScoreCalculator
     end
   end
 
-  # -1 to each voter who fell for the host's decoy
-  def penalize_host_decoy_believers!
-    decoy_ids = @round.answers.where(kind: "host_decoy").pluck(:id)
-    return if decoy_ids.empty?
-    votes.select { |v| decoy_ids.include?(v.answer_id) }.each do |v|
-      award(v.user_id, HOST_DECOY_PENALTY)
-    end
+  def penalize_wrong_answers!
+    votes.select { |v| v.answer.host_decoy? || v.answer.trap? }.each { |v| award(v.user_id, WRONG_PENALTY) }
   end
 
   def award(user_id, points)

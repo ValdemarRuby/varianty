@@ -6,7 +6,13 @@
 <div class="card center">
   <% if logged_in? %>
     <p>Ви увійшли як <strong><%= current_user.name %></strong>.</p>
-    <%= button_to "Створити нову гру (я — ведучий)", games_path, method: :post, class: "btn btn-primary btn-block" %>
+    <%= form_with url: games_path, method: :post do |f| %>
+      <div class="field" style="text-align:left">
+        <%= f.label :category, "Категорія питань" %>
+        <%= f.select :category, options_for_select(game_category_options) %>
+      </div>
+      <%= f.submit "Створити нову гру (я — ведучий)", class: "btn btn-primary btn-block" %>
+    <% end %>
     <%= button_to "Вийти", logout_path, method: :delete, class: "btn btn-ghost btn-block", form: { style: "margin-top:10px" } %>
   <% else %>
     <h2>Увійдіть, щоб створити гру</h2>
@@ -14,14 +20,16 @@
   <% end %>
 </div>
 
+<%= render "games/hosted", games: @hosted_games if @hosted_games.any? %>
+
 <div class="card">
   <h3>Як грати?</h3>
   <ol class="muted">
     <li>Ведучий створює гру й відкриває <strong>екран</strong> на проекторі.</li>
     <li>Гравці сканують QR-код телефоном, вводять імʼя+пароль і роблять селфі.</li>
-    <li>Ведучий ставить питання — усі пишуть правдоподібну «брехню» (45 с).</li>
-    <li>На екрані зʼявляються всі варіанти + правильна відповідь. Гравці голосують.</li>
-    <li>Бали: +2 за вгадану правду, +1 за кожен голос на твою брехню, −1 за віру в брехню ведучого.</li>
+    <li>Ведучий показує питання, а потім запускає час — усі пишуть правдоподібну «брехню» (30 с).</li>
+    <li>На екрані зʼявляються всі варіанти + правильна відповідь. Гравці голосують (45 с).</li>
+    <li>Бали: +2 за вгадану правду, +1 за кожен голос на твою брехню, −1 за неправильну відповідь: брехню ведучого або ту, що задана в питанні.</li>
   </ol>
 </div>
 

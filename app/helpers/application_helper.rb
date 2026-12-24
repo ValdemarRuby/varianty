@@ -1,13 +1,51 @@
 module ApplicationHelper
+  GAME_STATUSES = {
+    "lobby" => ["Лобі", "writing"],
+    "in_progress" => ["Триває", "voting"],
+    "finished" => ["Завершено", "results"]
+  }.freeze
+
+  # Data attributes that make an element count down to the end of the phase.
+  def timer_data(round, controllers: "timer")
+    data = { controller: controllers }
+    if round&.ends_at
+      data[:timer_ends_at_value] = (round.ends_at.to_f * 1000).to_i
+      data[:timer_total_value] = round.duration
+    end
+    data
+  end
+
+  ALL_CATEGORIES = "Усі категорії".freeze
+
+  def game_category_name(game)
+    Question::CATEGORIES.fetch(game.category, ALL_CATEGORIES)
+  end
+
+  # Options for a new game, with the number of questions; empty ones can't be chosen.
+  def game_category_options
+    counts = Question.global.group(:category).count
+    all = ["#{ALL_CATEGORIES} (#{Question.global.for_category(nil).count})", ""]
+    [all] + Question::CATEGORIES.map do |key, name|
+      count = counts.fetch(key, 0)
+      ["#{name} (#{count})", key, { disabled: count.zero? }]
+    end
+  end
+
+  def game_status_pill(game)
+    label, color = GAME_STATUSES.fetch(game.status)
+    content_tag(:span, label, class: "pill #{color}")
+  end
+
   # Inline SVG QR code for a URL.
-  def qr_svg(url, size: 240)
+  def qr_svg(url)
     qr = RQRCode::QRCode.new(url)
     qr.as_svg(
       color: "0b2c1d",
       shape_rendering: "crispEdges",
       module_size: 6,
       standalone: true,
-      use_path: true
+      use_path: true,
+      viewbox: true # lets CSS scale it to the projector
     ).html_safe
   end
 
