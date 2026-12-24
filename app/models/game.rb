@@ -15,7 +15,7 @@ class Game < ApplicationRecord
 
   before_validation :assign_code, on: :create
 
-  MAX_PLAYERS = 12
+  MAX_PLAYERS = 15
 
   def current_round
     rounds.find_by(number: current_round_number)
@@ -26,7 +26,7 @@ class Game < ApplicationRecord
   def finished? = status == "finished"
 
   def can_add_player?
-    lobby? && game_players.count < MAX_PLAYERS
+    lobby? && game_players.where.not(user_id: host_id).count < MAX_PLAYERS # the host doesn't take a place
   end
 
   def leaderboard

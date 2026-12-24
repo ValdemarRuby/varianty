@@ -1,0 +1,21 @@
+<% awards = GameAwards.call(game) %>
+<% if awards.any? %>
+  <div class="awards">
+    <% awards.each_with_index do |award, i| %>
+      <div class="award" style="--i:<%= i %>">
+        <div class="award-title"><%= award.icon %> <%= award.title %></div>
+        <div class="award-people <%= 'many' if award.winners.size > 1 %>">
+          <% award.winners.first(4).each do |winner| %>
+            <% if winner.is_a?(Array) %>
+              <div class="award-pair"><%= player_avatar(winner.first, size: 80) %><span>→</span><%= player_avatar(winner.last, size: 80) %></div>
+            <% else %>
+              <%= player_avatar(winner, size: 80) %>
+            <% end %>
+          <% end %>
+          <% if award.winners.size > 4 %><span class="award-more">+<%= award.winners.size - 4 %></span><% end %>
+        </div>
+        <div class="award-detail"><%= award.detail %></div>
+      </div>
+    <% end %>
+  </div>
+<% end %>

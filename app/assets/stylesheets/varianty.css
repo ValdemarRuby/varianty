@@ -282,3 +282,39 @@ input.order-input[type=number]{width:76px;padding:8px 10px;font-size:16px;text-a
 .screen-body .round-players.compact .avatar{--sz:calc(var(--u)*6.5) !important}
 .screen-body .round-players.compact .avatar-name{margin-top:calc(var(--u)*1.1);font-size:calc(var(--u)*1.7);width:calc(var(--sz) + var(--u)*3.5);margin-left:calc(var(--u)*-1.75);margin-right:calc(var(--u)*-1.75)}
 .screen-body .round-players.compact .avatar-check{width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);font-size:calc(var(--u)*1.8)}
+
+/* Many players: when long answers shrink the text, the boxes keep the full
+   width, so there are fewer lines and less shrinking. --b is --u without --fit. */
+.screen-body .stage{--b:min(1vh,.6667vw)}
+.screen-body .options.two-col,.screen-body .board.compact{max-width:calc(var(--b)*140)}
+.screen-body .option{flex-wrap:nowrap}
+.screen-body .option .tag{white-space:normal;text-align:center;max-width:calc(var(--u)*17);line-height:1.1}
+@media (max-aspect-ratio:1/1){.screen-body .options.two-col,.screen-body .board.compact{max-width:none}}
+
+/* Phone: the timer stays in view while scrolling through the options */
+.vote-card .play-timer{position:sticky;top:0;z-index:2;margin:-18px -18px 12px;padding:8px 18px;background:#123c29;border-radius:18px 18px 0 0;box-shadow:0 6px 12px rgba(0,0,0,.25)}
+.vote-card .play-timer svg{width:44px;height:44px}
+.opt-btn{margin:7px 0;padding:10px 14px}
+.opt-btn .num{width:36px;height:36px;background:var(--green-900);color:var(--gold-2)}
+
+/* Host: the name is already written next to the avatar */
+.host-row .avatar-name{display:none}
+.host-row .time{white-space:nowrap}
+
+/* Final screen: fun awards */
+.awards{display:flex;justify-content:center;gap:calc(var(--u)*2);width:100%;max-width:calc(var(--u)*140);margin-top:calc(var(--u)*2.5)}
+.award{flex:1;max-width:calc(var(--u)*46);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:calc(var(--u)*1.2);
+  padding:calc(var(--u)*1.8);border:calc(var(--u)*.3) solid var(--gold);border-radius:calc(var(--u)*2);background:rgba(16,58,39,.92);
+  animation:arrive .6s ease-out calc(1s + var(--i)*1.2s) both}
+.award-title{font-size:calc(var(--u)*3);font-weight:800;color:var(--gold-2)}
+.award-people{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:calc(var(--u)*1.2) calc(var(--u)*2.6)}
+.award-pair{display:flex;align-items:center;gap:calc(var(--u)*2.2)}
+.award-pair span{font-size:calc(var(--u)*4);font-weight:900}
+.award-more{font-size:calc(var(--u)*3);font-weight:800}
+.screen-body .award .avatar{--sz:calc(var(--u)*11) !important}
+.screen-body .award .many .avatar{--sz:calc(var(--u)*7) !important}
+.award-detail{font-size:calc(var(--u)*2.3);opacity:.9}
+@media (max-aspect-ratio:1/1){.awards{flex-direction:column;align-items:center}.award{width:100%;max-width:none}}
+.screen-body .award .many .avatar-name{width:calc(var(--sz) + var(--u)*3);margin-left:calc(var(--u)*-1.5);margin-right:calc(var(--u)*-1.5)}
+.award .many{column-gap:calc(var(--u)*3.4)}
+.award .many .award-pair{gap:calc(var(--u)*3)}

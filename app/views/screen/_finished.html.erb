@@ -4,3 +4,4 @@
   <p class="winner"><%= winners.one? ? "Переможець" : "Переможці" %>: <strong><%= winners.map(&:name).join(", ") %></strong> (<%= winners.first.score %> б.)</p>
 <% end %>
 <%= render "screen/board", game: game %>
+<%= render "screen/awards", game: game %>

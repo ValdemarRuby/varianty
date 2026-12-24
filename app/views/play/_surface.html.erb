@@ -54,7 +54,7 @@
 
 <% elsif round.voting? %>
   <% my_vote = round.votes.find_by(user_id: me.id) %>
-  <%= tag.div class: "card", data: timer_data(round) do %>
+  <%= tag.div class: "card vote-card", data: timer_data(round) do %>
     <%= render "play/timer", round: round if round.voting_open? %>
     <h3>Голосування</h3>
     <p style="font-size:17px"><%= round.question.prompt %></p>

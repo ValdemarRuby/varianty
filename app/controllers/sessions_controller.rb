@@ -59,7 +59,7 @@ class SessionsController < ApplicationController
       GameBroadcaster.player_joined(@game, user) if gp.previously_new_record?
       redirect_to play_game_path(@game), status: :see_other
     else
-      redirect_to join_path(@game.code), alert: "Долучитися не вдалося: гру вже почато або досягнуто 12 гравців.", status: :see_other
+      redirect_to join_path(@game.code), alert: "Долучитися не вдалося: гру вже почато або вже немає місць (максимум #{Game::MAX_PLAYERS}).", status: :see_other
     end
   end
 

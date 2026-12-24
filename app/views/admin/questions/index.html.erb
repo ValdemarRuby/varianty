@@ -8,7 +8,7 @@
 </div>
 
 <%# The order form reloads only this frame, so the page doesn't jump to the top. %>
-<%= turbo_frame_tag "questions_list", target: "_top" do %>
+<%= turbo_frame_tag "questions_list", target: "_top", data: { controller: "keep-scroll", keep_scroll_key_value: "questions" } do %>
 <% ordered = @questions.select(&:position) %>
 <div class="card">
   <h3>🔢 Порядок у грі</h3>
@@ -41,9 +41,9 @@
         <div class="muted" style="margin-top:4px">⚠️ Немає неправильної відповіді, додайте її через «Редагувати»</div>
       <% end %>
       <div style="display:flex;gap:8px;margin-top:10px">
-        <%= link_to "✏️ Редагувати", edit_admin_question_path(q), class: "btn btn-ghost", style: "padding:8px 14px;font-size:14px" %>
+        <%= link_to "✏️ Редагувати", edit_admin_question_path(q), data: { action: "keep-scroll#save" }, class: "btn btn-ghost", style: "padding:8px 14px;font-size:14px" %>
         <%= button_to "🗑 Видалити", admin_question_path(q), method: :delete,
-              form: { data: { turbo_confirm: "Видалити це питання?" }, style: "display:inline" },
+              form: { data: { turbo_confirm: "Видалити це питання?", action: "turbo:submit-start->keep-scroll#save" }, style: "display:inline" },
               class: "btn btn-ghost", style: "padding:8px 14px;font-size:14px" %>
       </div>
     </div>
