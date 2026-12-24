@@ -1,0 +1,4 @@
+<%= turbo_stream.update "order_list" do %><%= render "order_list", questions: @questions %><% end %>
+<% @changed.each do |question| %>
+  <%= turbo_stream.replace "order_input_#{question.id}" do %><%= render "order_input", question: question %><% end %>
+<% end %>

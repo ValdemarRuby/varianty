@@ -60,6 +60,23 @@ class QuestionOrderTest < ActionDispatch::IntegrationTest
     assert_select "input.order-input[value='1']"
   end
 
+  test "a new number updates only the numbers, without reloading the page" do
+    move(@a, 1)
+    patch move_admin_question_path(@b), params: { position: 1 }, as: :turbo_stream
+    assert_response :success
+    assert_equal [2, 1], [@a, @b].map { |q| q.reload.position }
+    assert_select "turbo-stream[action='update'][target='order_list']", 1
+    assert_select "turbo-stream[action='replace'][target='order_input_#{@a.id}']", 1
+    assert_select "turbo-stream[target='order_input_#{@b.id}']", 0
+  end
+
+  test "a refused number is put back in the field" do
+    move(@a, 5)
+    patch move_admin_question_path(@a), params: { position: -3 }, as: :turbo_stream
+    assert_select "turbo-stream[target='order_input_#{@a.id}']", 1
+    assert_match 'value="5"', response.body
+  end
+
   test "deleting a question that was already played explains why it can't be deleted" do
     move(@a, 1)
     next_prompt

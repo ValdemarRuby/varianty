@@ -3,7 +3,7 @@ module Admin
     before_action :set_question, only: [:edit, :update, :move, :destroy]
 
     def index
-      @questions = Question.global.order(Arel.sql("questions.position ASC NULLS LAST, questions.id"))
+      @questions = ordered_questions
       @question = Question.new
     end
 
@@ -12,7 +12,7 @@ module Admin
       if @question.save
         redirect_to admin_questions_path, notice: "Питання додано.", status: :see_other
       else
-        @questions = Question.global.order(Arel.sql("questions.position ASC NULLS LAST, questions.id"))
+        @questions = ordered_questions
         render :index, status: :unprocessable_content
       end
     end
@@ -31,10 +31,21 @@ module Admin
     # Quick change of the order from the list. Skips the other checks, so it also
     # works for older questions that don't have a wrong answer yet.
     def move
+      before = Question.global.pluck(:id, :position).to_h
       @question.position = params[:position].presence
       @question.validate
-      @question.save!(validate: false) if @question.errors[:position].empty?
-      redirect_to admin_questions_path, status: :see_other
+      valid = @question.errors[:position].empty?
+      @question.save!(validate: false) if valid
+
+      respond_to do |format|
+        format.html { redirect_to admin_questions_path, status: :see_other }
+        format.turbo_stream do
+          @questions = ordered_questions.to_a
+          # A taken number pushes others down, so their numbers are refreshed too.
+          # The edited field already shows the right number, unless it was refused.
+          @changed = @questions.select { |q| q.id == @question.id ? !valid : q.position != before[q.id] }
+        end
+      end
     end
 
     def destroy
@@ -46,6 +57,10 @@ module Admin
     end
 
     private
+
+    def ordered_questions
+      Question.global.order(Arel.sql("questions.position ASC NULLS LAST, questions.id"))
+    end
 
     def set_question
       @question = Question.global.find(params[:id])

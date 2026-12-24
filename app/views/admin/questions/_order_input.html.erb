@@ -1,0 +1,2 @@
+<%= number_field_tag :position, question.position, id: "order_input_#{question.id}", min: 1, max: 10_000, placeholder: "№",
+      class: "order-input", "aria-label": "Порядок у грі", title: "Порядок у грі", onchange: "this.form.requestSubmit()" %>

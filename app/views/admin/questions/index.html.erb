@@ -7,16 +7,11 @@
   <%= render "form", question: @question, url: admin_questions_path, method: :post, submit: "Додати" %>
 </div>
 
-<%# The order form reloads only this frame, so the page doesn't jump to the top. %>
-<%= turbo_frame_tag "questions_list", target: "_top", data: { controller: "keep-scroll", keep_scroll_key_value: "questions" } do %>
-<% ordered = @questions.select(&:position) %>
+<%# A new number updates only the order list and the numbers (move.turbo_stream.erb), so the cards stay where they are. %>
+<div id="questions_list" data-controller="keep-scroll steady" data-keep-scroll-key-value="questions" style="overflow-anchor:none">
 <div class="card">
   <h3>🔢 Порядок у грі</h3>
-  <% if ordered.any? %>
-    <% ordered.each do |q| %>
-      <div style="margin:6px 0"><strong><%= q.position %>.</strong> <%= q.prompt %></div>
-    <% end %>
-  <% end %>
+  <div id="order_list"><%= render "order_list", questions: @questions %></div>
   <p class="muted" style="margin-bottom:0">Питання з номером ідуть першими, за зростанням. Решта після них випадково. Зміни діють уже з наступного питання.</p>
 </div>
 
@@ -29,9 +24,8 @@
     <div class="card" style="padding:14px">
       <div style="display:flex;align-items:flex-start;gap:12px">
         <div style="font-weight:700;flex:1"><%= q.prompt %></div>
-        <%= form_with url: move_admin_question_path(q), method: :patch, data: { turbo_frame: "questions_list" } do |f| %>
-          <%= f.number_field :position, value: q.position, min: 1, max: 10_000, placeholder: "№", class: "order-input",
-                "aria-label": "Порядок у грі", title: "Порядок у грі", onchange: "this.form.requestSubmit()" %>
+        <%= form_with url: move_admin_question_path(q), method: :patch, data: { action: "turbo:submit-start->steady#remember" } do %>
+          <%= render "order_input", question: q %>
         <% end %>
       </div>
       <div style="color:var(--gold-2);margin-top:4px">✓ <%= q.correct_answer %></div>
@@ -49,4 +43,4 @@
     </div>
   <% end %>
 <% end %>
-<% end %>
+</div>

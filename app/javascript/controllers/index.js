@@ -7,6 +7,7 @@ import FitController from "controllers/fit_controller"
 import DraftController from "controllers/draft_controller"
 import KeepScrollController from "controllers/keep_scroll_controller"
 import PointsController from "controllers/points_controller"
+import SteadyController from "controllers/steady_controller"
 
 application.register("timer", TimerController)
 application.register("selfie", SelfieController)
@@ -15,3 +16,4 @@ application.register("fit", FitController)
 application.register("draft", DraftController)
 application.register("keep-scroll", KeepScrollController)
 application.register("points", PointsController)
+application.register("steady", SteadyController)
