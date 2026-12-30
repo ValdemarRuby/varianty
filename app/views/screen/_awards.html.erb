@@ -7,7 +7,7 @@
         <div class="award-people <%= 'many' if award.winners.size > 1 %>">
           <% award.winners.first(4).each do |winner| %>
             <% if winner.is_a?(Array) %>
-              <div class="award-pair"><%= player_avatar(winner.first, size: 80) %><span>→</span><%= player_avatar(winner.last, size: 80) %></div>
+              <div class="award-pair"><%= player_avatar(winner.first, size: 80) %><span class="award-arrow"><b>×<%= award.times %></b>→</span><%= player_avatar(winner.last, size: 80) %></div>
             <% else %>
               <%= player_avatar(winner, size: 80) %>
             <% end %>

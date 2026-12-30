@@ -356,3 +356,5 @@ input.order-input[type=number]{width:76px;padding:8px 10px;font-size:16px;text-a
 .narrow .award-pair{gap:calc(var(--u)*1.6)}
 .screen-body .narrow .award .avatar-name{width:calc(var(--sz) + var(--u)*4);margin-left:calc(var(--u)*-2);margin-right:calc(var(--u)*-2)}
 @media (max-aspect-ratio:1/1){.awards.narrow{max-width:none}}
+.award-pair .award-arrow{display:flex;flex-direction:column;align-items:center;line-height:1}
+.award-arrow b{font-size:calc(var(--u)*2.8);color:var(--gold-2)}

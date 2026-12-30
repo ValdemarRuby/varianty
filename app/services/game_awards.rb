@@ -6,7 +6,8 @@
 # A tie gives an award to everyone in it. An award nobody earned is left out.
 class GameAwards
   # winners: users, or [who believed, whom] pairs
-  Award = Struct.new(:icon, :title, :detail, :winners, keyword_init: true)
+  # times: how many times one believed the other, only for pairs
+  Award = Struct.new(:icon, :title, :detail, :winners, :times, keyword_init: true)
 
   def self.call(game)
     new(game).call
@@ -31,12 +32,30 @@ class GameAwards
     [
       award("🎣", "Головний улов вечора", "Попадань на неправильну відповідь", wrong.group_by(&:user)),
       award("🎁", "Найщедріше серце", "Подаровано іншим балів", bluffs.group_by(&:user)),
-      award("💘", "Найміцніша довіра", "Подаровано балів одній людині", pairs.group_by { |v| [v.user, v.answer.user] }, at_least: 2),
+      trust_award(pairs.group_by { |v| [v.user, v.answer.user] }),
       *speed_awards
     ].compact
   end
 
   private
+
+  def trust_award(groups)
+    award("💘", "Найміцніша довіра", nil, groups, at_least: 2)&.tap do |award|
+      award.times = groups.values.map(&:size).max
+      award.detail = "Повірили #{award.times} #{times_word(award.times)}"
+    end
+  end
+
+  # 2 рази, 5 разів, 21 раз
+  def times_word(count)
+    return "разів" if (11..14).cover?(count % 100)
+
+    case count % 10
+    when 1 then "раз"
+    when 2..4 then "рази"
+    else "разів"
+    end
+  end
 
   # Seconds per answer, on average. Only for those who answered in at least half
   # of the rounds, so one lucky quick answer doesn't win. Left out when everyone

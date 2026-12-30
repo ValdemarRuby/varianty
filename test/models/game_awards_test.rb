@@ -25,6 +25,14 @@ class GameAwardsTest < ActiveSupport::TestCase
     assert_equal({ "🎣" => [[@a], 2], "🎁" => [[@b], 3], "💘" => [[[@b, @a]], 2] }, awards)
   end
 
+  test "the strongest trust says how many times" do
+    2.times { play(@b => @a) }
+    award = -> { GameAwards.call(@game).find { |a| a.icon == "💘" } }
+    assert_equal [2, "Повірили 2 рази"], [award.call.times, award.call.detail]
+    3.times { play(@b => @a) }
+    assert_equal [5, "Повірили 5 разів"], [award.call.times, award.call.detail]
+  end
+
   test "a tie shares the award, and believing somebody once is not a record" do
     play(@a => @b, @b => @a, @c => :truth)
     assert_equal({ "🎁" => [[@a, @b], 1] }, awards)
