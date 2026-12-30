@@ -37,6 +37,29 @@ class GameAwardsTest < ActiveSupport::TestCase
     assert_equal({ "🎣" => [[@a], 1], "🎁" => [[@b], 1] }, awards)
   end
 
+  # seconds: one hash per round, { player => how long they were writing }
+  def play_timed(*rounds, phase: "results")
+    rounds.each do |seconds|
+      round = @game.rounds.create!(question: questions(:octopus), number: @game.rounds.count + 1, phase: phase)
+      seconds.each { |u, s| round.answers.create!(user: u, text: "брехня", kind: "player", submitted_ms: (s * 1000).to_i) }
+    end
+  end
+
+  def speed = GameAwards.call(@game).select { |a| %w[⚡ 🐢].include?(a.icon) }.map { |a| [a.icon, a.winners, a.detail[/[\d,]+/]] }
+
+  test "the fastest and the slowest on average" do
+    play_timed({ @a => 5, @b => 10, @c => 28 }, { @a => 8, @b => 4, @c => 20 })
+    play_timed({ @c => 1 }, phase: "voting")
+    assert_equal [["⚡", [@a], "6,5"], ["🐢", [@c], "24,0"]], speed
+  end
+
+  test "one quick answer in a long game does not win, and a tie is shared" do
+    play_timed({ @a => 9, @b => 9, @c => 1 }, { @a => 9, @b => 9 }, { @a => 9, @b => 9 })
+    assert_empty speed
+    play_timed({ @a => 9, @b => 9, @c => 25 })
+    assert_equal [["⚡", [@a, @b], "9,0"], ["🐢", [@c], "13,0"]], speed
+  end
+
   test "no votes, no awards" do
     assert_empty GameAwards.call(@game)
   end

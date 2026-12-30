@@ -1,6 +1,6 @@
 <% awards = GameAwards.call(game) %>
 <% if awards.any? %>
-  <div class="awards">
+  <div class="awards <%= 'narrow' if awards.size > 3 %>">
     <% awards.each_with_index do |award, i| %>
       <div class="award" style="--i:<%= i %>">
         <div class="award-title"><%= award.icon %> <%= award.title %></div>

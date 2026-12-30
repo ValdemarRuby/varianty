@@ -124,7 +124,10 @@ class TwelvePlayersTest < ActionDispatch::IntegrationTest
     post finish_game_path(@game)
     screen
     assert_select ".winner", text: /Андрій/
-    assert_select ".award", count: 2 # nobody could believe the same player twice in one round
+    # Nobody could believe the same player twice in one round. The speed awards
+    # depend on how fast this test runs, so they are checked in GameAwardsTest.
+    assert_equal ["🎣 Головний улов вечора", "🎁 Найщедріше серце"], css_select(".award-title").first(2).map { |t| t.text.strip }
+    assert_select ".award-title", text: /Найміцніша довіра/, count: 0
     assert_equal %w[Дмитро Євген Жанна], css_select(".award").first.css(".avatar-name").map(&:text)
   end
 

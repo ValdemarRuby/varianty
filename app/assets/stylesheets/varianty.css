@@ -344,3 +344,15 @@ input.order-input[type=number]{width:76px;padding:8px 10px;font-size:16px;text-a
   .corner-qr{position:static;padding-bottom:calc(var(--u)*4)}
   .screen-body .question-big{max-width:none}
 }
+
+/* Four or five awards in one row */
+.awards.narrow{gap:calc(var(--u)*1.2);max-width:calc(var(--b,var(--u))*142)}
+.narrow .award{min-width:0;padding:calc(var(--u)*1.4) calc(var(--u)*.8)}
+.narrow .award-title{font-size:calc(var(--u)*2.5);line-height:1.15}
+.narrow .award-detail{font-size:calc(var(--u)*1.9);line-height:1.2}
+.narrow .award-people{gap:calc(var(--u)*1) calc(var(--u)*2)}
+.screen-body .narrow .award .avatar{--sz:calc(var(--u)*8.5) !important}
+.screen-body .narrow .award .many .avatar{--sz:calc(var(--u)*6) !important}
+.narrow .award-pair{gap:calc(var(--u)*1.6)}
+.screen-body .narrow .award .avatar-name{width:calc(var(--sz) + var(--u)*4);margin-left:calc(var(--u)*-2);margin-right:calc(var(--u)*-2)}
+@media (max-aspect-ratio:1/1){.awards.narrow{max-width:none}}

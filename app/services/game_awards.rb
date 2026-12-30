@@ -1,7 +1,8 @@
-# Fun awards for the final screen, counted from the votes of finished rounds:
+# Fun awards for the final screen, counted from finished rounds:
 #  - who chose wrong answers most often (the host's lie or the question's own one)
 #  - who gave the other players most points by believing their bluffs
 #  - who believed one and the same player most often (at least twice)
+#  - whose answers came fastest and slowest on average
 # A tie gives an award to everyone in it. An award nobody earned is left out.
 class GameAwards
   # winners: users, or [who believed, whom] pairs
@@ -16,6 +17,10 @@ class GameAwards
     @votes = Vote.joins(:round).where(rounds: { game_id: game.id, phase: "results" })
                  .includes(:user, answer: :user)
                  .select { |v| @order.include?(v.user_id) }
+    @rounds_count = game.rounds.where(phase: "results").count
+    @timed_answers = Answer.joins(:round).where(rounds: { game_id: game.id, phase: "results" })
+                           .where(kind: %w[player player_matched]).where.not(submitted_ms: nil)
+                           .includes(:user).select { |a| @order.include?(a.user_id) }
   end
 
   def call
@@ -26,11 +31,28 @@ class GameAwards
     [
       award("🎣", "Головний улов вечора", "Попадань на неправильну відповідь", wrong.group_by(&:user)),
       award("🎁", "Найщедріше серце", "Подаровано іншим балів", bluffs.group_by(&:user)),
-      award("💘", "Найміцніша довіра", "Подаровано балів одній людині", pairs.group_by { |v| [v.user, v.answer.user] }, at_least: 2)
+      award("💘", "Найміцніша довіра", "Подаровано балів одній людині", pairs.group_by { |v| [v.user, v.answer.user] }, at_least: 2),
+      *speed_awards
     ].compact
   end
 
   private
+
+  # Seconds per answer, on average. Only for those who answered in at least half
+  # of the rounds, so one lucky quick answer doesn't win. Left out when everyone
+  # is equally fast or there is nobody to compare with.
+  def speed_awards
+    seconds = @timed_answers.group_by(&:user)
+                            .select { |_, answers| answers.size * 2 >= @rounds_count }
+                            .transform_values { |answers| (answers.sum(&:submitted_ms) / 1000.0 / answers.size).round(1) }
+    fastest, slowest = seconds.values.minmax
+    return [] if fastest == slowest
+
+    [["⚡", "Найшвидші пальці", fastest], ["🐢", "Найдовші роздуми", slowest]].map do |icon, title, time|
+      Award.new(icon: icon, title: title, detail: "У середньому #{time.to_s.tr(".", ",")} с на відповідь",
+                winners: in_table_order(seconds.select { |_, value| value == time }.keys))
+    end
+  end
 
   def award(icon, title, label, groups, at_least: 1)
     best = groups.values.map(&:size).max.to_i
@@ -38,6 +60,10 @@ class GameAwards
 
     winners = groups.select { |_, votes| votes.size == best }.keys
     Award.new(icon: icon, title: title, detail: "#{label}: #{best}",
-              winners: winners.sort_by { |w| Array(w).map { |user| @order.index(user.id) } })
+              winners: in_table_order(winners))
+  end
+
+  def in_table_order(winners)
+    winners.sort_by { |w| (w.is_a?(Array) ? w : [w]).map { |user| @order.index(user.id) } }
   end
 end
