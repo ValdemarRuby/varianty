@@ -15,14 +15,23 @@ class GameAwardsTest < ActiveSupport::TestCase
     votes.each { |voter, choice| round.votes.create!(user: voter, answer: options.fetch(choice)) }
   end
 
-  def awards = GameAwards.call(@game).to_h { |a| [a.icon, [a.winners, a.detail[/\d+/].to_i]] }
+  def awards = GameAwards.call(@game).to_h { |a| [a.icon, a.counts || [a.winners, a.times]] }
 
-  test "one leader in each category" do
+  test "people are ranked by their numbers" do
     play(@a => :trap, @b => @a, @c => @a)
     play(@a => :host_decoy, @b => @a, @c => :truth)
     play(@a => :truth, @b => @c, @c => :trap)
 
-    assert_equal({ "🎣" => [[@a], 2], "🎁" => [[@b], 3], "💘" => [[[@b, @a]], 2] }, awards)
+    assert_equal({ "🎣" => [[@a, 2], [@c, 1]], "🎁" => [[@b, 3], [@c, 1]], "💘" => [[[@b, @a]], 2] }, awards)
+  end
+
+  test "a top three, and those who share the last place are counted" do
+    extra = %w[Галина Дмитро].map { |name| create_user(name).tap { |u| @game.game_players.create!(user: u) } }
+    play(@c => :trap, @a => :trap, @b => :trap, extra[0] => :trap, extra[1] => :truth)
+    play(@c => :trap)
+    award = GameAwards.call(@game).find { |a| a.icon == "🎣" }
+    assert_equal [[@c, 2], [@a, 1], [@b, 1]], award.counts
+    assert_equal 1, award.more
   end
 
   test "the strongest trust says how many times" do
@@ -35,14 +44,14 @@ class GameAwardsTest < ActiveSupport::TestCase
 
   test "a tie shares the award, and believing somebody once is not a record" do
     play(@a => @b, @b => @a, @c => :truth)
-    assert_equal({ "🎁" => [[@a, @b], 1] }, awards)
+    assert_equal({ "🎁" => [[@a, 1], [@b, 1]] }, awards)
   end
 
   test "unfinished rounds and removed players do not count" do
     play(@a => :trap, @b => @a, @c => @a)
     play({ @b => :trap, @c => :trap }, "voting")
     @game.game_players.find_by!(user: @c).destroy!
-    assert_equal({ "🎣" => [[@a], 1], "🎁" => [[@b], 1] }, awards)
+    assert_equal({ "🎣" => [[@a, 1]], "🎁" => [[@b, 1]] }, awards)
   end
 
   # seconds: one hash per round, { player => how long they were writing }

@@ -4,6 +4,14 @@
     <% awards.each_with_index do |award, i| %>
       <div class="award" style="--i:<%= i %>">
         <div class="award-title"><%= award.icon %> <%= award.title %></div>
+        <% if award.counts %>
+        <div class="award-top">
+          <% award.counts.each do |user, count| %>
+            <div class="award-row"><%= player_avatar(user, size: 80) %><b>×<%= count %></b></div>
+          <% end %>
+          <% if award.more.positive? %><div class="award-same">і ще <%= award.more %> по ×<%= award.counts.last.last %></div><% end %>
+        </div>
+        <% else %>
         <div class="award-people <%= 'many' if award.winners.size > 1 %>">
           <% award.winners.first(4).each do |winner| %>
             <% if winner.is_a?(Array) %>
@@ -14,6 +22,7 @@
           <% end %>
           <% if award.winners.size > 4 %><span class="award-more">+<%= award.winners.size - 4 %></span><% end %>
         </div>
+        <% end %>
         <div class="award-detail"><%= award.detail %></div>
       </div>
     <% end %>

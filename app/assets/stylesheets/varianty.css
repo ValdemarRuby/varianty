@@ -358,3 +358,12 @@ input.order-input[type=number]{width:76px;padding:8px 10px;font-size:16px;text-a
 @media (max-aspect-ratio:1/1){.awards.narrow{max-width:none}}
 .award-pair .award-arrow{display:flex;flex-direction:column;align-items:center;line-height:1}
 .award-arrow b{font-size:calc(var(--u)*2.8);color:var(--gold-2)}
+
+/* Top three in one award: a row for each person */
+.award-top{display:flex;flex-direction:column;gap:calc(var(--u)*.8);width:100%}
+.award-row{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1);padding:0 calc(var(--u)*.6)}
+.award-row b{font-size:calc(var(--u)*2.8);color:var(--gold-2);white-space:nowrap}
+.screen-body .awards .award-row .avatar{--sz:calc(var(--u)*5) !important;display:flex;align-items:center;gap:calc(var(--u)*1);width:auto;min-width:0;flex:1}
+.award-row .avatar-img,.award-row .avatar-initial{flex:0 0 auto;margin:0}
+.screen-body .awards .award-row .avatar .avatar-name{width:auto;margin:0;text-align:left;font-size:calc(var(--u)*2.2)}
+.award-same{font-size:calc(var(--u)*1.9);opacity:.9}

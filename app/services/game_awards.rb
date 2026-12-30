@@ -1,13 +1,16 @@
 # Fun awards for the final screen, counted from finished rounds:
-#  - who chose wrong answers most often (the host's lie or the question's own one)
-#  - who gave the other players most points by believing their bluffs
+#  - top three: who chose wrong answers most often (the host's lie or the question's own one)
+#  - top three: who gave the other players most points by believing their bluffs
 #  - who believed one and the same player most often (at least twice)
 #  - whose answers came fastest and slowest on average
 # A tie gives an award to everyone in it. An award nobody earned is left out.
 class GameAwards
   # winners: users, or [who believed, whom] pairs
   # times: how many times one believed the other, only for pairs
-  Award = Struct.new(:icon, :title, :detail, :winners, :times, keyword_init: true)
+  # counts: [user, number] for each place of a top three
+  # more: how many people share the last place shown but didn't fit
+  Award = Struct.new(:icon, :title, :detail, :winners, :times, :counts, :more, keyword_init: true)
+  TOP = 3
 
   def self.call(game)
     new(game).call
@@ -30,8 +33,8 @@ class GameAwards
     pairs = bluffs.select { |v| @order.include?(v.answer.user_id) }
 
     [
-      award("🎣", "Головний улов вечора", "Попадань на неправильну відповідь", wrong.group_by(&:user)),
-      award("🎁", "Найщедріше серце", "Подаровано іншим балів", bluffs.group_by(&:user)),
+      top_award("🎣", "Головний улов вечора", "Скільки разів попалися", wrong.group_by(&:user)),
+      top_award("🎁", "Найщедріше серце", "Скільки балів подарували", bluffs.group_by(&:user)),
       trust_award(pairs.group_by { |v| [v.user, v.answer.user] }),
       *speed_awards
     ].compact
@@ -40,10 +43,22 @@ class GameAwards
   private
 
   def trust_award(groups)
-    award("💘", "Найміцніша довіра", nil, groups, at_least: 2)&.tap do |award|
-      award.times = groups.values.map(&:size).max
-      award.detail = "Повірили #{award.times} #{times_word(award.times)}"
-    end
+    times = groups.values.map(&:size).max.to_i
+    return if times < 2
+
+    winners = in_table_order(groups.select { |_, votes| votes.size == times }.keys)
+    Award.new(icon: "💘", title: "Найміцніша довіра", detail: "Повірили #{times} #{times_word(times)}",
+              winners: winners, times: times)
+  end
+
+  # The three people with the biggest numbers; equal ones go in the order of the table.
+  def top_award(icon, title, detail, groups)
+    return if groups.empty?
+
+    ranking = groups.transform_values(&:size).sort_by { |user, count| [-count, @order.index(user.id)] }
+    top = ranking.first(TOP)
+    more = ranking.drop(TOP).count { |_, count| count == top.last.last }
+    Award.new(icon: icon, title: title, detail: detail, winners: top.map(&:first), counts: top, more: more)
   end
 
   # 2 рази, 5 разів, 21 раз
@@ -71,15 +86,6 @@ class GameAwards
       Award.new(icon: icon, title: title, detail: "У середньому #{time.to_s.tr(".", ",")} с на відповідь",
                 winners: in_table_order(seconds.select { |_, value| value == time }.keys))
     end
-  end
-
-  def award(icon, title, label, groups, at_least: 1)
-    best = groups.values.map(&:size).max.to_i
-    return if best < at_least
-
-    winners = groups.select { |_, votes| votes.size == best }.keys
-    Award.new(icon: icon, title: title, detail: "#{label}: #{best}",
-              winners: in_table_order(winners))
   end
 
   def in_table_order(winners)
