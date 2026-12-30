@@ -1,7 +1,7 @@
 <%= turbo_stream_from "game_#{@game.id}_player_#{current_user.id}" %>
 <div class="center">
   <h1>🎄 Варіанти</h1>
-  <p class="muted">Гра <%= @game.code %> · Ви: <strong><%= current_user.name %></strong></p>
+  <p class="muted">Гра <%= @game.code %> · Ви: <strong><%= current_user.name %></strong> · <%= link_to "це не я", join_path(@game.code, switch: 1) %></p>
 </div>
 <%= turbo_frame_tag "play_frame" do %>
   <%= render "play/surface", game: @game, round: @round, me: current_user %>

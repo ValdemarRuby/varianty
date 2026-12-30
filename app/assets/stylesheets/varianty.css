@@ -331,3 +331,16 @@ input.order-input[type=number]{width:76px;padding:8px 10px;font-size:16px;text-a
 .opt-row{display:flex;gap:12px;align-items:center;margin:7px 0;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.1);overflow-wrap:anywhere}
 .opt-row .num{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:var(--gold);color:var(--ink);font-weight:900;display:flex;align-items:center;justify-content:center}
 .opt-row span:last-child{min-width:0}
+
+/* Small QR in the corner during the game, for those who closed the tab */
+.corner-qr{position:fixed;z-index:3;top:calc(var(--u)*2);right:calc(var(--u)*2);text-align:center;line-height:1.1;font-size:calc(var(--u)*1.5);font-weight:700}
+.corner-qr-code{width:calc(var(--u)*14);padding:calc(var(--u)*1.2);margin:0 auto calc(var(--u)*.4);border-radius:calc(var(--u)*1.2);background:#fff}
+.corner-qr svg{display:block;width:100%;height:auto}
+.screen-body:has(.lobby) .corner-qr,.screen-body:has(.winner) .corner-qr{display:none}
+/* The table with the results needs the whole width of a narrower picture */
+@media (max-aspect-ratio:5/3){.screen-body:has(.pill.results) .corner-qr{display:none}}
+.screen-body .question-big{max-width:calc(var(--b,var(--u))*112)}
+@media (max-aspect-ratio:1/1){
+  .corner-qr{position:static;padding-bottom:calc(var(--u)*4)}
+  .screen-body .question-big{max-width:none}
+}

@@ -6,7 +6,9 @@
   <div class="field">
     <%= label_tag :password, "Пароль" %>
     <%= password_field_tag :password, nil, required: true, placeholder: "мінімум 3 символи" %>
-    <p class="muted" style="font-size:13px">Нове імʼя — створимо акаунт. Існуюче — введіть свій пароль.</p>
+    <% unless @game&.persisted? && !@game.lobby? %>
+      <p class="muted" style="font-size:13px">Нове імʼя — створимо акаунт. Існуюче — введіть свій пароль.</p>
+    <% end %>
   </div>
 
   <% if local_assigns[:with_selfie] %>

@@ -105,6 +105,50 @@ class JoinFlowTest < ActionDispatch::IntegrationTest
     assert_not GamePlayer.exists?(player.id)
   end
 
+  test "the small QR code brings a player back without a form" do
+    post join_create_path(@game.code), params: { name: "Гравчиня", password: "secret", selfie: selfie_upload }
+    @game.update!(status: "in_progress")
+
+    get screen_game_path(@game)
+    assert_select ".corner-qr svg"
+
+    get join_path(@game.code)
+    assert_redirected_to play_game_path(@game)
+    follow_redirect!
+    assert_response :success
+
+    # A shared phone: another player can still sign in.
+    get join_path(@game.code, switch: 1)
+    assert_response :success
+  end
+
+  test "a player comes back from another phone with the name and password only" do
+    player = create_user("Гравчиня")
+    @game.game_players.create!(user: player, score: 4)
+    @game.update!(status: "in_progress")
+
+    get join_path(@game.code)
+    assert_select "input[name=selfie]", count: 0
+    post join_create_path(@game.code), params: { name: "Гравчиня", password: "secret" }
+    assert_redirected_to play_game_path(@game)
+    assert_equal 4, @game.game_players.find_by!(user: player).score
+  end
+
+  test "nobody new can get in once the game has started" do
+    @game.update!(status: "in_progress")
+    assert_no_difference ["User.count", "GamePlayer.count"] do
+      post join_create_path(@game.code), params: { name: "Новенький", password: "secret" }
+    end
+    assert_response :unprocessable_content
+    assert_match "Невірне імʼя або пароль", response.body
+  end
+
+  test "the host can still open the join form in their own browser" do
+    login_as("Господар")
+    get join_path(@game.code)
+    assert_response :success
+  end
+
   test "logging out also ends host access" do
     login_as("Господар")
     delete logout_path

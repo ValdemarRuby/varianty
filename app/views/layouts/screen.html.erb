@@ -14,6 +14,12 @@
     <div class="lights" aria-hidden="true"></div>
     <%= turbo_stream_from @game.stream_name %>
     <%= yield %>
+    <%# Outside the stage: it stays while the stage is redrawn, and its address
+        needs a real request (live updates don't know the site's domain). %>
+    <div class="corner-qr">
+      <div class="corner-qr-code"><%= qr_svg(join_url(@game.code)) %></div>
+      <div>Повернутися в гру</div>
+    </div>
     <div id="flakes" class="flakes" aria-hidden="true"></div>
   </body>
 </html>

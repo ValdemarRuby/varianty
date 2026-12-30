@@ -24,6 +24,11 @@ class SessionsController < ApplicationController
   def join
     @game = Game.find_by!(code: params[:code].to_s.upcase)
     session[:join_code] = @game.code
+
+    # Someone who closed the tab goes straight back to their game. The host is
+    # left out, so they can still join as a player in the same browser.
+    returning = logged_in? && current_user.id != @game.host_id && @game.players.exists?(current_user.id)
+    redirect_to play_game_path(@game) if returning && params[:switch].blank?
   end
 
   # POST /join/:code — create/login user with a selfie, then join the game.
@@ -40,15 +45,20 @@ class SessionsController < ApplicationController
       return render :join, status: :unprocessable_content
     end
 
-    user = authenticate_or_register(params[:name], params[:password])
+    # Once the game has started only its players can come back, so no new accounts.
+    user = @game.lobby? ? authenticate_or_register(params[:name], params[:password]) : authenticate(params[:name], params[:password])
     unless user
-      flash.now[:alert] = "Таке імʼя вже зайняте з іншим паролем. Спробуйте інше імʼя або правильний пароль."
+      flash.now[:alert] = if @game.lobby?
+        "Таке імʼя вже зайняте з іншим паролем. Спробуйте інше імʼя або правильний пароль."
+      else
+        "Невірне імʼя або пароль. Введіть ті самі, з якими починали гру."
+      end
       return render :join, status: :unprocessable_content
     end
 
     user.save_selfie(params[:selfie]) if params[:selfie].present?
 
-    unless user.selfie
+    unless user.selfie || !@game.lobby?
       flash.now[:alert] = "Додайте селфі, щоб приєднатися."
       return render :join, status: :unprocessable_content
     end
@@ -65,6 +75,10 @@ class SessionsController < ApplicationController
   end
 
   private
+
+  def authenticate(name, password)
+    User.find_by_name(name)&.authenticate(password.to_s) || nil
+  end
 
   # If the name is new -> register. If it exists -> must match password.
   def authenticate_or_register(name, password)

@@ -47,6 +47,25 @@ class ScoringTest < ActiveSupport::TestCase
     assert_equal(-1, gp(@c).score, "C: повірив у брехню ведучого")
   end
 
+  test "the truth is recognised whatever apostrophe the phone puts in" do
+    @question.update!(correct_answer: "П'ять кав'ярень")
+    { @a => "п’ять кав’ярень", @b => "Пʼять  кав`ярень.", @c => "«пять кавярень»" }.each do |user, text|
+      @round.answers.create!(user: user, text: text, kind: "player")
+    end
+    VotingPreparer.call(@round)
+    assert_equal ["player_matched"], @round.answers.where(user: [@a, @b, @c]).pluck(:kind).uniq
+    assert_equal [1, 1, 1], [@a, @b, @c].map { |user| gp(user).score }
+  end
+
+  test "small differences in writing don't matter, but a different answer stays different" do
+    same = ->(one, two) { Answer.normalize(one) == Answer.normalize(two) }
+    assert same.("Будь-хто", "будь – хто!")
+    assert same.("Їжак …", "їжак")
+    assert_not same.("-5", "5")
+    assert_not same.("3,5", "35")
+    assert_not same.("Три", "Тридцять")
+  end
+
   test "bluff matching the truth gives a bonus and is removed from voting options" do
     # A's bluff accidentally equals the correct answer
     @round.answers.create!(user: @a, text: "правда", kind: "player") # normalizes to match "ПРАВДА"

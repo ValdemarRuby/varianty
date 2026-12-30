@@ -36,9 +36,10 @@ module ApplicationHelper
     content_tag(:span, label, class: "pill #{color}")
   end
 
-  # Inline SVG QR code for a URL.
+  # Inline SVG QR code for a URL. The lowest error correction gives the fewest
+  # and biggest squares, which are the easiest to scan from across the room.
   def qr_svg(url)
-    qr = RQRCode::QRCode.new(url)
+    qr = RQRCode::QRCode.new(url, level: :l)
     qr.as_svg(
       color: "0b2c1d",
       shape_rendering: "crispEdges",
